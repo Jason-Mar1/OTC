@@ -1,78 +1,2027 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
-  <title>Count Once, Carry Through · OTC</title>
-  <meta name="description" content="Can a video keep the number of objects in its prompt? Explore the paper and generated clips behind Observe, Think, and Carry, a training-free method for text-to-video generation.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Count Once, Carry Through">
-  <meta property="og:description" content="Four kayaks, from the first frame to the last? Watch the clips and explore the research behind OTC.">
-  <meta property="og:url" content="https://jason-mar1.github.io/OTC/">
-  <meta property="og:image" content="https://jason-mar1.github.io/OTC/assets/videos/kayaks_otc.jpg">
-  <meta property="og:image:alt" content="Four kayaks on white water in a generated video from the Wan2.1 K/V variant.">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23232724'/%3E%3Cpath d='M6 9h4v14H6zm8-3h4v17h-4zm8-3h4v20h-4z' fill='%23ff895a'/%3E%3C/svg%3E">
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif/instrument-serif-latin-400-normal.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css">
-  <script src="screening.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f18'/%3E%3Crect x='13' y='5' width='13' height='16' rx='2' fill='%23d9480f' fill-opacity='.35'/%3E%3Crect x='9.5' y='8' width='13' height='16' rx='2' fill='%23d9480f' fill-opacity='.65'/%3E%3Crect x='6' y='11' width='13' height='16' rx='2' fill='%23d9480f'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Count Once, Carry Through · Paper and Video Demos</title>
+<meta name="description" content="Read the paper and compare generated videos frame by frame. Observe, Think, and Carry (OTC) targets the number of objects specified in a text prompt.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Count Once, Carry Through">
+<meta property="og:description" content="A Training-Free Framework for Numerically Aligned Text-to-Video Generation. Paper and interactive video comparisons.">
+<meta name="citation_title" content="Count Once, Carry Through: A Training-Free Framework for Numerically Aligned Text-to-Video Generation">
+<meta name="citation_author" content="Ma, HaoYuan">
+<meta name="citation_author" content="Zhao, Haoxiang">
+<meta name="citation_author" content="Zhu, Tianqin">
+<meta name="citation_author" content="Hao, Pinyue">
+<meta name="citation_author" content="Zhang, Li">
+<meta name="citation_author" content="Gao, Jie">
+<meta name="citation_author" content="Ma, Zhiyuan">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/instrument-serif/instrument-serif-latin-400-normal.woff2" crossorigin>
+<style>
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("assets/fonts/geist/geist-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("assets/fonts/geist-mono/geist-mono-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/instrument-serif/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("assets/fonts/instrument-serif/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+/* Layout: a dark screening card opens the page with the title and a three-way count player. A light editorial body
+   follows, with contents on the left, a 700px reading column, notes in the right margin, and wide figures across
+   column and margin. Type: Instrument Serif for display, Geist for text, Geist Mono for frames and labels.
+   Color comes from the paper's figures: orange marks OTC, blue NUMINA, gray the base model, green and coral a frame
+   on or off the prompted count. Surfaces are blue-black slate, so the cool video frames and the signal orange carry. */
+:root {
+  --paper: #ffffff;
+  --paper-2: #f2f4f8;
+  --ink: #0b1018;
+  --ink-2: #343c4a;
+  --muted: #667080;
+  --line: #e2e6ee;
+  --line-2: #cbd2dd;
+  --accent: #d9480f;
+  --accent-ink: #b33a09;
+  --accent-wash: #fdeee6;
+  --blue: #2a78d6;
+  --teal: #1d7f7a;
+  --ref: #8a93a3;
+  --plate: #ffffff;
+  --screen: #0b0f18;
+  --screen-2: #141a25;
+  --screen-edge: transparent;
+  --screen-ink: #eef2f8;
+  --screen-ink-2: #bcc6d4;
+  --screen-muted: #8792a3;
+  --screen-line: rgba(180, 200, 230, .14);
+  --screen-accent: #ff8a4a;
+  --on: #57c27c;
+  --off: #ef7a6e;
+  --extra: #ff4d42;
+  --pop: 0 1px 2px rgba(11, 16, 24, .06), 0 12px 32px rgba(11, 16, 24, .12);
+  --f-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --f-text: "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --shell: 1360px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0a0e16; --paper-2: #121824; --ink: #e9eef6; --ink-2: #b4bfcd; --muted: #8590a1;
+    --line: #1e2634; --line-2: #2c3647; --accent: #e8622a; --accent-ink: #ff9a5e; --accent-wash: #2a160b;
+    --blue: #3987e5; --teal: #3fa59e; --ref: #6b7382; --plate: #f2f3f5;
+    --screen: #0b0f18; --screen-2: #182030; --screen-edge: rgba(255, 255, 255, .07);
+    --pop: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0a0e16; --paper-2: #121824; --ink: #e9eef6; --ink-2: #b4bfcd; --muted: #8590a1;
+  --line: #1e2634; --line-2: #2c3647; --accent: #e8622a; --accent-ink: #ff9a5e; --accent-wash: #2a160b;
+  --blue: #3987e5; --teal: #3fa59e; --ref: #6b7382; --plate: #f2f3f5;
+  --screen: #0b0f18; --screen-2: #182030; --screen-edge: rgba(255, 255, 255, .07);
+  --pop: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 32px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 76px); -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.7 var(--f-text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--paper); }
+h1, h2, h3, p, figure, ol, ul, dl, dd, pre { margin: 0; }
+img { display: block; max-width: 100%; }
+a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.shell { max-width: var(--shell); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 500 12px/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- navigation ---------- */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); border-bottom: 1px solid transparent; transition: border-color .2s ease; }
+@supports (backdrop-filter: blur(8px)) { .nav { background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: saturate(1.3) blur(14px); -webkit-backdrop-filter: saturate(1.3) blur(14px); } }
+.nav.scrolled { border-bottom-color: var(--line); }
+.nav-in { max-width: var(--shell); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); height: 64px; display: flex; align-items: center; gap: 20px; }
+.wordmark { display: flex; align-items: baseline; gap: 12px; color: var(--ink); text-decoration: none; flex: none; }
+.wm-mark { font: 400 29px/1 var(--f-display); letter-spacing: -.01em; }
+.wm-mark i { color: var(--accent); }
+.wm-name { font: 500 13px/1 var(--f-text); color: var(--muted); }
+.nav-links { margin-left: auto; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { flex: none; padding: 9px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; font: 500 14px/1 var(--f-text); }
+.nav-links a:hover { color: var(--ink); background: var(--paper-2); }
+.nav-links a[aria-current="true"] { color: var(--ink); }
+
+/* ---------- hero: screening card ---------- */
+.screen { background: var(--screen); color: var(--screen-ink); border-radius: 28px; border: 1px solid var(--screen-edge); }
+.hero { position: relative; isolation: isolate; overflow: hidden; margin-top: 6px; padding: clamp(26px, 4.4vw, 64px) clamp(18px, 4.4vw, 64px) clamp(22px, 3.2vw, 44px); background-image: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 38%); }
+/* faint film grain on the card itself, kept under the frames and text */
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hero-head { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 28px 48px; align-items: center; }
+.screen .eyebrow { color: var(--screen-muted); }
+h1 { margin-top: 20px; font: 400 clamp(3rem, 1.2rem + 5vw, 6.4rem)/.9 var(--f-display); letter-spacing: -.024em; color: var(--screen-ink); text-wrap: balance; }
+h1 em { font-style: italic; letter-spacing: -.012em; }
+.hero-lede { font: 400 clamp(1.05rem, .98rem + .35vw, 1.25rem)/1.55 var(--f-text); color: var(--screen-ink-2); max-width: 34ch; text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.pill { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 20px; border-radius: 999px; font: 500 15px/1 var(--f-text); text-decoration: none; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease; }
+.pill svg { width: 15px; height: 15px; }
+.pill-light { background: var(--screen-ink); color: var(--screen); }
+.pill-light:hover { background: #ffffff; }
+.pill-ghost { border: 1px solid rgba(255, 255, 255, .24); color: var(--screen-ink); }
+.pill-ghost:hover { border-color: rgba(255, 255, 255, .5); }
+.paper-credits { border-top: 1px solid var(--screen-line); margin-top: clamp(24px, 3vw, 40px); padding-top: 20px; }
+.paper-credits ul { display: flex; flex-wrap: wrap; padding: 0; margin: 0; list-style: none; }
+.authors { gap: 6px 20px; font: 500 15px/1.6 var(--f-text); }
+.authors a { color: var(--screen-ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+.authors a:hover, .authors a:focus-visible { color: var(--screen-accent); text-decoration-color: currentColor; }
+.paper-credits sup { font: 500 .7em/0 var(--f-mono); color: var(--screen-accent); margin-inline: 2px; }
+.paper-credits .affiliations { margin-top: 10px; gap: 5px 16px; color: var(--screen-ink-2); font: 400 12px/1.6 var(--f-text); }
+.credit-note { color: var(--screen-muted); margin-top: 7px; font: 400 12px/1.5 var(--f-text); }
+.skip-nav { position: fixed; z-index: 60; left: 12px; top: 8px; transform: translateY(-160%); padding: 10px 15px; background: var(--paper); }
+.skip-nav:focus { transform: none; }
+.hero-copy .hero-lede { margin-top: 26px; }
+
+/* Hero stage: frames from the K/V variant clip as glass slabs along time, looping as a video whose poster is its first
+   frame. The labels follow the render frame by frame, and the glow behind it takes the lit frame's colour. */
+@property --glow { syntax: "<color>"; inherits: false; initial-value: rgba(124, 179, 209, .22); }
+.stage { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.stage-view { position: relative; min-height: clamp(300px, 34vw, 480px); border-radius: 20px; overflow: hidden; background: radial-gradient(56% 50% at 54% 50%, var(--glow), transparent 72%); transition: --glow 1.2s ease; }
+.stage-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+  --fade-x: linear-gradient(to right, transparent, #000 22%); --fade-y: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in; mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect; }
+.stage-label { position: absolute; left: 0; top: 0; padding: 5px 9px; border-radius: 6px; background: rgba(7, 10, 17, .64); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--screen-ink); font: 500 11.5px/1 var(--f-mono); letter-spacing: .02em; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s ease; font-variant-numeric: tabular-nums; }
+.stage.live .stage-label { opacity: 1; }
+.stage-label.anchor { color: var(--screen-accent); }
+.stage-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 10px; padding-inline: 4px; font: 500 12px/1.4 var(--f-mono); color: var(--screen-muted); }
+.stage-toggle { padding: 5px 0; border: 0; border-bottom: 1px solid var(--screen-line); color: var(--screen-ink); background: transparent; font: inherit; cursor: pointer; }
+.stage-toggle:hover { border-bottom-color: currentColor; }
+/* on wide screens the stage bleeds to the card's right edge, and from 1200px its caption sits over the render */
+@media (min-width: 961px) {
+  .stage { margin-right: calc(-1 * clamp(18px, 4.4vw, 64px)); }
+  .stage-view { border-radius: 20px 0 0 20px; }
+  .stage-cap { padding-right: clamp(18px, 4.4vw, 64px); }
+}
+@media (min-width: 1200px) {
+  .stage-cap { position: absolute; left: 18px; right: clamp(18px, 4.4vw, 64px); bottom: 16px; margin: 0; padding: 0; }
+}
+.player-label { margin-bottom: 14px; }
+
+.player { margin-top: clamp(30px, 4.4vw, 56px); padding-top: clamp(20px, 2.6vw, 28px); border-top: 1px solid var(--screen-line); }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--screen-line); background: transparent; color: var(--screen-ink-2); font: 500 14px/1 var(--f-text); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.chip b { font: 500 13px/1 var(--f-mono); color: var(--screen-ink); }
+.chip:hover { border-color: rgba(255, 255, 255, .34); }
+.chip[aria-selected="true"] { background: var(--screen-ink); border-color: var(--screen-ink); color: var(--screen); }
+.chip[aria-selected="true"] b { color: var(--screen); }
+.player-ctrl { display: flex; align-items: center; gap: 12px; flex: none; }
+.icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--screen-line); background: transparent; color: var(--screen-ink); cursor: pointer; }
+.icon-btn:hover { border-color: rgba(255, 255, 255, .4); }
+.icon-btn svg { width: 14px; height: 14px; }
+.timecode { min-width: 12ch; font: 500 13px/1 var(--f-mono); color: var(--screen-ink-2); font-variant-numeric: tabular-nums; }
+.player-prompt { margin-top: 18px; font: italic 400 clamp(1.3rem, 1rem + 1vw, 1.85rem)/1.28 var(--f-display); color: var(--screen-ink); max-width: 56ch; text-wrap: balance; }
+.player-prompt .target { display: inline-block; margin-left: 12px; font: 500 11.5px/1 var(--f-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--screen-muted); vertical-align: .3em; white-space: nowrap; }
+.viewers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 20px); margin-top: 20px; }
+.viewer { min-width: 0; }
+.v-media { position: relative; aspect-ratio: 1280 / 704; border-radius: 14px; overflow: hidden; background: var(--screen-2); }
+.v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s ease; }
+.v-boxes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.v-boxes rect { fill: none; vector-effect: non-scaling-stroke; }
+.v-boxes .bx-shadow { stroke: rgba(0, 0, 0, .45); stroke-width: 4; }
+.v-boxes .bx { stroke: var(--on); stroke-width: 2; }
+.v-boxes .bx.off { stroke: var(--off); }
+.v-tag, .v-badge { position: absolute; background: rgba(7, 10, 17, .64); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #ffffff; }
+.v-tag { top: 10px; right: 10px; padding: 5px 8px; border-radius: 6px; font: 500 11.5px/1 var(--f-mono); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.v-badge { left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border-radius: 999px; font: 500 12.5px/1.2 var(--f-text); }
+.v-badge i { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--on); color: #070a11; font: 700 10.5px/1 var(--f-text); font-style: normal; }
+.v-badge.off i { background: var(--off); }
+.scrub { position: relative; height: 24px; margin-top: 10px; cursor: pointer; touch-action: pan-y; border-radius: 4px; }
+.scrub svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cell.on { fill: var(--on); }
+.cell.off { fill: var(--off); }
+.tick { stroke: rgba(255, 255, 255, .55); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ph { stroke: #ffffff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.v-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin-top: 8px; }
+.v-name { font: 600 15px/1.3 var(--f-text); color: var(--screen-ink); }
+.v-name small { margin-left: 8px; font: 400 12px/1.3 var(--f-mono); color: var(--screen-muted); }
+.clip-link { text-decoration: none; }
+.clip-link:hover small, .clip-link:focus-visible small { color: var(--screen-ink); text-decoration: underline; }
+.vplayer .clip-link small { display: block; margin: 2px 0 0; }
+.viewer.ours .v-name { color: var(--screen-accent); }
+.v-total { font: 500 12.5px/1.3 var(--f-mono); color: var(--screen-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* the per-frame readout repeats the viewer badges, so it is kept for screen readers only */
+.readout { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ro-f { color: var(--screen-ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rc { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: var(--screen-2); color: var(--screen-ink-2); }
+.rc::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on); }
+.rc.off::before { height: 3px; border-radius: 1px; background: var(--off); }
+.hero-caption { max-width: 92ch; margin-top: 14px; font: 400 14px/1.6 var(--f-text); color: var(--muted); }
+
+/* ---------- key numbers ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(44px, 6vw, 80px); border-top: 1px solid var(--line); }
+.stat { padding: 24px 24px 0 0; min-width: 0; }
+.stat + .stat { padding-left: 24px; border-left: 1px solid var(--line); }
+.stat-v { font: 400 clamp(2.7rem, 1.9rem + 2.4vw, 4.4rem)/1 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.stat-v small { margin-left: 6px; font: 500 14px/1 var(--f-mono); letter-spacing: 0; color: var(--muted); }
+.stat-k { margin-top: 14px; font: 600 14.5px/1.35 var(--f-text); color: var(--ink); }
+.stat-d { margin-top: 4px; max-width: 30ch; font: 400 13.5px/1.5 var(--f-text); color: var(--muted); }
+
+/* ---------- editorial body ---------- */
+.doc { display: grid; grid-template-columns: minmax(0, 1fr); }
+.toc { display: none; }
+.main { min-width: 0; }
+.sec { display: grid; grid-template-columns: [full-start] minmax(0, 1fr) [text-start note-start] minmax(0, 720px) [text-end note-end] minmax(0, 1fr) [full-end]; padding-top: clamp(76px, 9vw, 128px); }
+.sec > * { grid-column: text; min-width: 0; }
+.sec > .wide { grid-column: full; width: 100%; max-width: 1060px; justify-self: center; }
+.sec h2 { margin-top: 14px; font: 400 clamp(2.15rem, 1.5rem + 2.1vw, 3.25rem)/1.03 var(--f-display); letter-spacing: -.016em; color: var(--ink); text-wrap: balance; }
+.sec > p { margin-top: 20px; color: var(--ink-2); text-wrap: pretty; }
+.sec > .eyebrow { margin-top: 0; }
+.sec > p.lede { font-size: 1.19rem; line-height: 1.62; color: var(--ink); }
+.note { margin: 14px 0 0; padding-left: 14px; border-left: 1px solid var(--line-2); font: 400 13.5px/1.55 var(--f-text); color: var(--muted); }
+.note b { font-weight: 600; color: var(--ink-2); }
+@media (min-width: 1240px) {
+  .doc { grid-template-columns: 172px minmax(0, 1fr); column-gap: 64px; }
+  .toc { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 112px); align-self: start; padding-top: 132px; }
+  .sec { grid-template-columns: [full-start text-start] minmax(0, 700px) [text-end] 56px [note-start] minmax(0, 264px) [note-end full-end] minmax(0, 1fr); }
+  .sec > .wide { max-width: none; justify-self: stretch; }
+  /* a note sits beside its paragraph and may run into the next row, so each note is followed by running text */
+  .sec > .note { grid-column: note; grid-row-end: span 2; align-self: start; margin-top: 24px; padding-left: 0; border-left: 0; }
+}
+.toc ol { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 2px; }
+.toc a { position: relative; display: block; padding: 6px 0 6px 18px; color: var(--muted); text-decoration: none; font: 500 14px/1.3 var(--f-text); }
+.toc a::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 1px; background: var(--line-2); transition: width .2s ease, background-color .2s ease; }
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current="true"] { color: var(--ink); }
+.toc a[aria-current="true"]::before { width: 12px; background: var(--accent); }
+
+/* ---------- figures, charts ---------- */
+.fig { margin-top: 44px; }
+.fig-cap { margin-top: 14px; max-width: 84ch; font: 400 14px/1.6 var(--f-text); color: var(--muted); text-wrap: pretty; }
+.fig-cap b { font-weight: 600; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; font: 500 13px/1.3 var(--f-text); color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
+.sw.blue { background: var(--blue); } .sw.teal { background: var(--teal); }
+.sw.dash { height: 0; border-top: 2px dashed var(--ref); border-radius: 0; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; }
+.sw.dot.blue { background: var(--blue); } .sw.dot.acc { background: var(--accent); }
+.sw.ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ref); }
+.sw.gain { width: 16px; height: 6px; border-radius: 3px; background: var(--accent); opacity: .28; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; overflow: visible; }
+.chart:focus-visible { outline-offset: 6px; border-radius: 4px; }
+.ax { fill: var(--muted); font: 500 11.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.ax-title { fill: var(--ink-2); font: 600 13px var(--f-text); }
+.grid { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
+.base-line { stroke: var(--line-2); stroke-width: 1; shape-rendering: crispEdges; }
+.early { fill: var(--paper-2); }
+.early-label { fill: var(--muted); font: 500 11px var(--f-mono); }
+.anno { fill: var(--ink-2); font: 600 12px var(--f-mono); }
+.s-blue { stroke: var(--blue); } .f-blue { fill: var(--blue); }
+.s-teal { stroke: var(--teal); } .f-teal { fill: var(--teal); }
+.s-ref { stroke: var(--ref); } .f-acc { fill: var(--accent); }
+.band { opacity: .14; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { fill: none; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.mk { stroke: var(--paper); stroke-width: 2; }
+.ring { fill: var(--paper); stroke: var(--ref); stroke-width: 2; }
+.gainbar { stroke: var(--accent); stroke-width: 8; stroke-linecap: round; opacity: .2; }
+.gain { fill: var(--ink-2); font: 600 12.5px var(--f-mono); }
+.row-name { fill: var(--ink); font: 600 14px var(--f-text); }
+.row-sub { fill: var(--muted); font: 400 11.5px var(--f-mono); }
+.cross { stroke: var(--ink-2); stroke-width: 1; shape-rendering: crispEdges; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:focus-visible { outline: none; stroke: var(--ink); stroke-width: 1.5; }
+.tip { position: absolute; z-index: 5; pointer-events: none; min-width: 210px; max-width: 290px; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); box-shadow: var(--pop); font: 400 12.5px/1.45 var(--f-text); color: var(--ink-2); }
+.tip-h { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font: 600 12.5px/1.3 var(--f-mono); color: var(--ink); }
+.tip-h span { font-weight: 500; color: var(--muted); }
+.tip-r { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 6px; }
+.tip-r + .tip-r { margin-top: 3px; }
+.tip-r b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tip-r small { grid-column: 2 / span 2; margin-top: -2px; font: 400 11.5px/1.3 var(--f-mono); color: var(--muted); }
+details.data { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+details.data summary { cursor: pointer; width: fit-content; font: 500 13px/1.4 var(--f-mono); color: var(--ink-2); }
+
+/* segmented controls */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 4px; border-radius: 999px; background: var(--paper-2); }
+.seg button { border: 0; border-radius: 999px; padding: 9px 15px; background: transparent; color: var(--muted); font: 500 14px/1 var(--f-text); cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, .06); }
+.fig-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 18px; }
+.fig-head h3 { font: 600 16px/1.35 var(--f-text); color: var(--ink); }
+
+/* ---------- method ---------- */
+.steps { list-style: none; padding: 0; margin-top: 30px; border-top: 1px solid var(--line); }
+.step { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.step-l { font: italic 400 52px/.82 var(--f-display); color: var(--accent); }
+.step h3 { font: 600 17.5px/1.35 var(--f-text); color: var(--ink); }
+.step h3 span { margin-left: 10px; font: 500 11.5px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.step p { margin-top: 8px; font-size: 16px; line-height: 1.68; color: var(--ink-2); }
+.plate { margin-top: 18px; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--plate); }
+.zoom { display: block; width: 100%; padding: clamp(10px, 2vw, 26px); border: 0; background: transparent; cursor: zoom-in; }
+.zoom img { width: 100%; height: auto; max-height: 760px; object-fit: contain; margin: 0 auto; }
+.eq { margin-top: 34px; overflow-x: auto; padding: 22px 22px 18px; border-radius: 16px; background: var(--paper-2); color: var(--ink); }
+mjx-container[display="true"] { margin: 8px 0 !important; }
+/* below 640px the equation switches to a version broken over several lines */
+.eq-narrow { display: none; }
+
+/* pipeline animation: Observe, Think and Carry on 3D token grids, drawn with three.js. Without WebGL the paper's
+   overview figure stays in the view. */
+.pipeline { padding: clamp(16px, 2.6vw, 28px); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.pl-steps { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; }
+.pl-steps::-webkit-scrollbar { display: none; }
+.pl-step { position: relative; flex: none; display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px 0 7px; overflow: hidden; border-radius: 999px; border: 1px solid var(--screen-line); background: transparent; color: var(--screen-ink-2); font: 500 14px/1 var(--f-text); cursor: pointer; }
+.pl-step:hover { border-color: rgba(255, 255, 255, .34); }
+.pl-step b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--screen-2); color: var(--screen-ink); font: italic 400 18px/1 var(--f-display); }
+.pl-step.last { padding-left: 16px; }
+.pl-step i { position: absolute; left: 0; bottom: 0; width: calc(var(--p, 0) * 100%); height: 2px; background: var(--screen-accent); }
+.pl-step[aria-current="true"] { color: var(--screen-ink); border-color: rgba(255, 255, 255, .34); }
+.pl-step[aria-current="true"] b { background: var(--screen-accent); color: var(--screen); }
+.pipeline:not(.live) .pl-head { visibility: hidden; }
+.pl-view { position: relative; margin-top: 16px; height: clamp(320px, 40vw, 520px); overflow: hidden; border-radius: 16px; background: radial-gradient(70% 60% at 50% 42%, rgba(57, 135, 229, .12), transparent 70%), var(--screen-2); }
+.pl-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
+.pipeline.live .pl-view canvas { opacity: 1; }
+.pl-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--plate); transition: opacity .6s ease; }
+.pipeline.live .pl-fallback { opacity: 0; visibility: hidden; }
+.pl-prompt { position: absolute; left: 16px; top: 14px; right: 16px; z-index: 1; font: italic 400 clamp(1rem, .9rem + .4vw, 1.25rem)/1.3 var(--f-display); color: var(--screen-ink-2); pointer-events: none; }
+.pl-prompt span { font-style: normal; color: var(--screen-accent); }
+.pipeline:not(.live) .pl-prompt { visibility: hidden; }
+.pl-tag { position: absolute; left: 0; top: 0; padding: 5px 9px; border-radius: 6px; background: rgba(7, 10, 17, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--screen-ink); font: 500 12px/1 var(--f-mono); white-space: nowrap; pointer-events: none; opacity: 0; font-variant-numeric: tabular-nums; }
+.pl-tag.hi { color: var(--screen-accent); }
+.pl-tag.ok { color: var(--on); }
+.pl-tag.bad { color: var(--off); }
+.pl-caption { min-height: 3.2em; margin-top: 14px; max-width: 86ch; font: 400 15px/1.55 var(--f-text); color: var(--screen-ink-2); text-wrap: pretty; }
+.pl-caption b { font-weight: 600; color: var(--screen-ink); }
+
+/* ---------- results ---------- */
+.bars { display: grid; gap: 12px; margin-top: 26px; }
+.bar-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) 132px; align-items: center; gap: 14px; }
+.bar-name { font: 600 14px/1.2 var(--f-text); color: var(--ink); }
+.bar-row.ours .bar-name { color: var(--accent-ink); }
+.bar-track { height: 10px; }
+.bar-fill { display: block; height: 100%; border-radius: 0 5px 5px 0; background: var(--ref); }
+.bar-row.numina .bar-fill { background: var(--blue); }
+.bar-row.ours .bar-fill { background: var(--accent); }
+.bar-val { font: 500 13px/1.2 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.bar-val small { color: var(--muted); }
+.tbl-wrap { overflow-x: auto; margin-top: 14px; border-top: 1px solid var(--line-2); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 14px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font: 500 11.5px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+tr.group td { padding-top: 18px; font: 600 13.5px/1.3 var(--f-text); color: var(--ink); border-bottom-color: var(--line-2); }
+tr.group td small { margin-left: 8px; font: 400 12px var(--f-mono); color: var(--muted); }
+td { color: var(--ink-2); }
+tr.ours td { background: var(--accent-wash); }
+tr.ours td:first-child { color: var(--accent-ink); font-weight: 600; }
+td.best { font-weight: 650; color: var(--ink); }
+td .d { margin-left: 7px; font: 500 11.5px var(--f-mono); color: var(--muted); }
+
+/* ---------- gallery ---------- */
+.gallery { padding: clamp(18px, 3vw, 32px); }
+.g-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
+.g-top .player-prompt { margin-top: 0; }
+.ab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 18px); margin-top: 18px; }
+.ab-pane { min-width: 0; }
+.frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--screen-2); }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+.box { position: absolute; border: 2px solid var(--extra); border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.ab-pane.ours .frame { box-shadow: 0 0 0 2px var(--screen-accent); }
+.ab-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 9px; }
+.ab-name { font: 600 15px/1.3 var(--f-text); color: var(--screen-ink); }
+.ab-pane.ours .ab-name { color: var(--screen-accent); }
+.ab-note { font: 500 12.5px/1.3 var(--f-mono); color: var(--screen-ink-2); text-align: right; }
+.g-ctrl { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.g-ctrl input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--screen-accent); }
+.g-ctrl output { min-width: 8ch; font: 500 13px/1 var(--f-mono); color: var(--screen-ink); font-variant-numeric: tabular-nums; }
+.g-matrix-wrap { overflow-x: auto; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--screen-line); }
+.g-matrix { display: grid; grid-template-columns: 116px repeat(9, minmax(56px, 1fr)); gap: 5px; align-items: center; min-width: 660px; }
+.mh { text-align: center; font: 500 11px/1 var(--f-mono); color: var(--screen-muted); padding-bottom: 3px; }
+.mh.on { color: var(--screen-ink); }
+.mn { padding-right: 8px; font: 500 12.5px/1.25 var(--f-text); color: var(--screen-muted); }
+.mn.on { color: var(--screen-ink); }
+.mn.ours { color: var(--screen-accent); }
+.thumb { position: relative; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--screen-2); cursor: pointer; opacity: .62; transition: opacity .15s ease; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .box { border-width: 1.5px; box-shadow: none; }
+.thumb:hover, .thumb.col { opacity: 1; }
+.thumb.sel { opacity: 1; outline: 2px solid var(--screen-ink); outline-offset: 1px; }
+
+/* ---------- Wan2.1 videos: three synced clips per prompt ---------- */
+.vplayer { padding: clamp(18px, 3vw, 32px); }
+.v-spec { font: 500 12px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--screen-muted); }
+.vplayer .player-prompt { margin-top: 16px; }
+.player-prompt .cnt { font-style: normal; color: var(--screen-accent); }
+.chip span { color: var(--screen-muted); }
+.vids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.5vw, 20px); margin-top: 20px; }
+.vid-media { position: relative; aspect-ratio: 832 / 480; max-width: 100%; border-radius: 12px; overflow: hidden; background: var(--screen-2); }
+.vid-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.viewer.ours .vid-media { box-shadow: 0 0 0 2px var(--screen-accent); }
+.v-total b { font-weight: 600; color: var(--screen-ink); }
+.vplayer .g-ctrl output { min-width: 12ch; }
+.v-rate { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--screen-line); background: transparent; color: var(--screen-ink-2); font: 500 13px/1 var(--f-mono); cursor: pointer; }
+.v-rate:hover { border-color: rgba(255, 255, 255, .34); }
+.v-rate[aria-pressed="true"] { background: var(--screen-ink); border-color: var(--screen-ink); color: var(--screen); }
+
+/* ---------- citation, footer, lightbox ---------- */
+.bib { position: relative; margin-top: 24px; border-radius: 16px; background: var(--paper-2); }
+.bib pre { overflow-x: auto; padding: 22px 22px; font: 400 13.5px/1.65 var(--f-mono); color: var(--ink); }
+.copy { position: absolute; top: 12px; right: 12px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font: 500 13px/1 var(--f-text); cursor: pointer; }
+footer { margin-top: clamp(80px, 10vw, 140px); border-top: 1px solid var(--line); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 24px 40px; font: 400 13px/1.5 var(--f-text); color: var(--muted); }
+.foot .wm-mark { font-size: 22px; color: var(--ink); }
+.lightbox { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(5, 8, 14, .9); padding: calc(env(safe-area-inset-top, 0px) + 12px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(12px, env(safe-area-inset-left, 0px)); }
+.lb-bar { display: flex; justify-content: flex-end; padding-bottom: 10px; }
+.lb-bar button { padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #ffffff; font: 500 14px/1 var(--f-text); cursor: pointer; }
+.lb-scroll { flex: 1; overflow: auto; border-radius: 8px; background: #ffffff; }
+.lb-scroll img { width: max(100%, 1700px); max-width: none; height: auto; }
+/* rows that scroll sideways fade at an edge that hides more of them (classes set by script) */
+.fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
+.fade-r { -webkit-mask-image: linear-gradient(to left, transparent, #000 28px); mask-image: linear-gradient(to left, transparent, #000 28px); }
+.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .wm-name { display: none; }
+  .hero-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .stage-view { min-height: clamp(240px, 58vw, 420px); }
+  .stage-video { --fade-x: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { margin-top: 24px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .nav-links a { padding-inline: 10px; }
+  /* wide tables scroll under a fixed first column */
+  th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); }
+  .viewers { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * clamp(18px, 4.4vw, 64px)); padding-inline: clamp(18px, 4.4vw, 64px); scroll-padding-inline: clamp(18px, 4.4vw, 64px); }
+  .viewers::-webkit-scrollbar { display: none; }
+  .viewer { scroll-snap-align: start; }
+  .v-name small { display: none; }
+  .vids { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .vids .v-name small { display: inline; }
+  .ab { grid-template-columns: minmax(0, 1fr); }
+  .bar-row { grid-template-columns: 64px minmax(0, 1fr) 104px; gap: 10px; }
+  .screen { border-radius: 22px; }
+}
+@media (max-width: 640px) {
+  .eq { padding: 16px 14px 12px; font-size: 15px; }
+  .eq-wide { display: none; }
+  .eq-narrow { display: block; }
+}
+@media (max-width: 560px) {
+  /* segmented controls become a two-column grid, and the pipeline stages share one row with the play button */
+  .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 18px; }
+  .seg button { padding: 10px 6px; border-radius: 14px; line-height: 1.2; }
+  .pl-head { flex-wrap: nowrap; gap: 8px; }
+  .pl-steps { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .pl-step, .pl-step.last { justify-content: center; min-width: 0; padding: 0 2px; font-size: clamp(11px, 3.4vw, 13.5px); }
+  .pl-step b { display: none; }
+  /* the clip slider takes its own row above the play, frame and speed controls */
+  .vplayer .g-ctrl { flex-wrap: wrap; row-gap: 6px; }
+  .vplayer .g-ctrl input { order: -1; flex: 1 0 100%; }
+  .vplayer .g-ctrl output { flex: 1; }
+  th, td { padding: 10px 9px; }
+  thead th:first-child { white-space: normal; }
+  td .d { display: block; margin: 3px 0 0; }
+}
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  .stat, .stat + .stat { padding: 18px 12px 0 0; }
+  .stat:nth-child(even) { padding-left: 12px; }
+  .stat-v { font-size: 2.5rem; }
+  .player-prompt .target { display: block; margin: 8px 0 0; }
+}
+@media (max-width: 374px) {
+  h1 { font-size: 2.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .v-img, .stage-view, .stage-label, .pl-view canvas, .pl-fallback { transition: none; }
+}
+</style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap mast-inner">
-      <a class="brand" href="./" aria-label="OTC home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> OTC</a>
-      <nav aria-label="Main navigation">
-        <a href="#screening">Clips</a><a href="#method">Method</a><a class="nav-paper" href="assets/paper/OTC.pdf">Paper <span aria-hidden="true">↗</span></a>
-      </nav>
+
+
+<a class="skip-nav" href="#player">Skip to the frame comparison</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="wordmark" href="#top"><span class="wm-mark">O<i>T</i>C</span><span class="wm-name">Count Once, Carry Through</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#videos">Videos</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#cite">Cite</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tex2jax_ignore" id="top">
+  <div class="shell">
+    <section class="screen hero" aria-labelledby="title">
+      <div class="hero-head">
+        <div class="hero-copy">
+          <p class="eyebrow">Observe · Think · Carry</p>
+          <h1 id="title">Count Once,<br><em>Carry Through</em></h1>
+          <p class="hero-lede">A Training-Free Framework for Numerically Aligned Text-to-Video Generation</p>
+          <div class="hero-actions">
+            <a class="pill pill-light" href="assets/paper/OTC.pdf">Read paper (PDF)
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
+            <a class="pill pill-ghost" href="#videos">Watch video demos</a>
+          </div>
+        </div>
+        <figure class="stage" id="stage">
+          <div class="stage-view" role="img" aria-label="Twenty-one frames from a Wan2.1 K/V variant video of four kayaks, arranged in time order with the anchor in front.">
+            <video class="stage-video" muted playsinline loop preload="auto" poster="assets/hero/stack_poster.jpg" src="assets/hero/stack_loop.mp4" aria-hidden="true"></video>
+            <span class="stage-label anchor" id="stage-anchor" aria-hidden="true">Anchor · frame 1</span>
+            <span class="stage-label" id="stage-now" aria-hidden="true">Frame 1 / 81</span>
+          </div>
+          <figcaption class="stage-cap"><span>Four kayaks · Wan2.1 K/V variant · every fourth frame</span><button type="button" class="stage-toggle" id="stage-toggle" hidden>Play animation</button></figcaption>
+        </figure>
+      </div>
+
+      <div class="paper-credits">
+        <ul class="authors" aria-label="Authors">
+          <li><a href="https://openreview.net/profile?id=~JasonMar1" aria-describedby="internship-note">HaoYuan Ma</a><sup>1,2</sup><sup aria-hidden="true">†</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Haoxiang_Zhao2">Haoxiang Zhao</a><sup>3</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Tianqin_Zhu1">Tianqin Zhu</a><sup>1</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Pinyue_Hao1">Pinyue Hao</a><sup>4</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Li_Zhang51">Li Zhang</a><sup>2,*</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Jie_Gao32">Jie Gao</a><sup>2</sup></li>
+          <li><a href="https://openreview.net/profile?id=~Zhiyuan_Ma1">Zhiyuan Ma</a><sup>1,*</sup></li>
+        </ul>
+        <ul class="affiliations" aria-label="Affiliations">
+          <li><sup>1</sup> Huazhong University of Science and Technology</li>
+          <li><sup>2</sup> Soochow University</li>
+          <li><sup>3</sup> University of Science and Technology of China</li>
+          <li><sup>4</sup> Dalian University of Technology</li>
+        </ul>
+        <p class="credit-note" id="internship-note"><sup aria-hidden="true">†</sup> Work done during HaoYuan Ma’s internship at Huazhong University of Science and Technology.</p>
+        <p class="credit-note">* Corresponding authors</p>
+      </div>
+      <div class="player" id="player" tabindex="-1">
+        <p class="eyebrow player-label">CountBench · Wan2.2-T2V-5B · frame-by-frame count check</p>
+        <noscript><p>Enable JavaScript to explore the frame counts, or <a href="#videos">open the example videos below</a>.</p></noscript>
+        <div class="player-bar">
+          <div class="chips" id="ex-tabs" role="tablist" aria-label="Example prompts"></div>
+          <div class="player-ctrl">
+            <button class="icon-btn" id="pp" type="button" aria-label="Pause"></button>
+            <span class="timecode" id="tc" aria-live="off">Frame 10 / 81</span>
+          </div>
+        </div>
+        <p class="player-prompt" id="ex-prompt"></p>
+        <div class="viewers" id="viewers" role="tabpanel"></div>
+        <p class="readout" id="readout"></p>
+      </div>
+    </section>
+    <p class="hero-caption">Each bar has one cell per frame. A tall cell means Grounding DINO finds the prompted number of objects in that frame. Stills exist for frames 10, 34, 57 and 81, and boxes on the deer clip are the detector’s own. Hover, tap or drag a bar to step through the frames.</p>
+
+    <div class="stats" role="list" aria-label="Key results">
+      <div class="stat" role="listitem"><p class="stat-v">+9.0<small>pp</small></p><p class="stat-k">Counting accuracy</p><p class="stat-d">Over the base sampler, averaged across four backbones on CountBench.</p></div>
+      <div class="stat" role="listitem"><p class="stat-v">+6.6<small>pp</small></p><p class="stat-k">Temporal consistency</p><p class="stat-d">Adjacent-frame count agreement, same four backbones.</p></div>
+      <div class="stat" role="listitem"><p class="stat-v">+15.0<small>pp</small></p><p class="stat-k">T2V-CompBench</p><p class="stat-d">Counting accuracy on generative numeracy with Wan2.1-T2V-1.3B.</p></div>
+      <div class="stat" role="listitem"><p class="stat-v">3.8<small>%</small></p><p class="stat-k">Runtime overhead</p><p class="stat-d">8.6 s per video on Wan2.1-T2V-1.3B. NUMINA adds 83.9%.</p></div>
     </div>
-  </header>
-  <main id="main">
-    <section class="wrap hero" aria-labelledby="headline">
-      <div class="hero-copy">
-        <p class="kicker"><span class="rule"></span> Text-to-video research</p>
-        <h1 id="headline">Count Once,<br><em>Carry Through</em></h1>
-        <p class="lede">When a prompt asks for four kayaks, how many reach the last frame? OTC checks the object count in an anchor frame and uses it to guide the rest of the video.</p>
-        <div class="actions">
-          <a class="primary" href="demo.html#player">Explore the demo <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="assets/paper/OTC.pdf">Read the paper <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <figure class="viewer">
-        <div class="monitor-head"><span><i class="signal" aria-hidden="true"></i> Selected output</span><span>Wan2.1 · K/V variant</span></div>
-        <video id="screen" width="832" height="480" controls playsinline preload="none" poster="assets/videos/kayaks_otc.jpg" src="assets/videos/kayaks_otc.mp4" aria-labelledby="clip-prompt">
-          <a href="assets/videos/kayaks_otc.mp4">Open the kayak video</a>
-        </video>
-        <figcaption aria-live="polite"><span class="small-label">Prompt</span><span id="clip-prompt">“Four kayaks racing down a foaming white-water river.”</span></figcaption>
-      </figure>
-    </section>
-    <section class="wrap screening" id="screening" aria-labelledby="clips-title">
-      <div class="section-head"><h2 id="clips-title">Screening room</h2><a class="text-link" href="demo.html#videos">Compare with baselines <span aria-hidden="true">↗</span></a></div>
-      <div class="clip-list" role="group" aria-label="Choose a video for the player">
-        <a class="clip" href="assets/videos/kayaks_otc.mp4" data-prompt="Four kayaks racing down a foaming white-water river." aria-current="true"><img src="assets/videos/kayaks_otc.jpg" width="832" height="480" alt=""><span>Four kayaks</span></a>
-        <a class="clip" href="assets/videos/cowboys_otc.mp4" data-prompt="Three cowboys riding three horses through a dusty canyon."><img src="assets/videos/cowboys_otc.jpg" width="832" height="480" alt=""><span>Cowboys &amp; horses</span></a>
-        <a class="clip" href="assets/videos/sailboats_otc.mp4" data-prompt="Five sailboats drifting across a wide bay, from the shore to the horizon."><img src="assets/videos/sailboats_otc.jpg" width="832" height="480" alt=""><span>Five sailboats</span></a>
-        <a class="clip" href="assets/videos/balloon_otc.mp4" data-prompt="One hot-air balloon rising slowly over a misty valley at sunrise."><img src="assets/videos/balloon_otc.jpg" width="832" height="480" alt=""><span>One balloon</span></a>
-      </div>
-    </section>
-    <section class="research" id="method" aria-labelledby="method-title">
-      <div class="wrap research-grid">
-        <div class="method-copy">
-          <p class="kicker"><span class="rule"></span> The method</p>
-          <h2 id="method-title">Observe, Think,<br><em>and Carry.</em></h2>
-          <p>OTC reads the generator’s attention to locate objects in a draft frame. It makes local edits, recounts the objects, and uses the resulting anchor to guide subsequent frames. The generator’s weights stay frozen.</p>
-          <a class="text-link" href="demo.html#method">See the method in action <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="results">
-          <h3>What changes on CountBench?</h3>
-          <p>The paper uses Grounding DINO to count objects in each frame for 210 prompts. The gains below are averages across four video generators, relative to each generator’s base configuration.</p>
-          <dl><div><dt>Exact counting accuracy</dt><dd>+9.0 <small>pp</small></dd></div><div><dt>Adjacent-frame count agreement</dt><dd>+6.6 <small>pp</small></dd></div></dl>
-          <a class="text-link" href="demo.html#results">Explore the results <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer class="wrap footer"><span>Count Once, Carry Through</span><div><a href="demo.html#cite">Cite the paper</a><a href="https://github.com/Jason-Mar1/OTC">GitHub <span aria-hidden="true">↗</span></a></div></footer>
+
+    <div class="doc">
+      <aside class="toc" aria-label="On this page">
+        <p class="eyebrow">On this page</p>
+        <ol>
+          <li><a href="#abstract">Abstract</a></li>
+          <li><a href="#motivation">Motivation</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#videos">Videos</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#cite">Citation</a></li>
+        </ol>
+      </aside>
+
+      <article class="main">
+        <section class="sec" id="abstract">
+          <p class="eyebrow">Abstract</p>
+          <h2>How many objects stay in the video?</h2>
+          <p class="lede">Text-to-video diffusion models often struggle to generate the specified number of objects and maintain that count throughout a video. A key challenge is that count estimates are less reliable early in denoising, whereas the global layout is already difficult to revise in later steps.</p>
+          <aside class="note"><b>CountBench</b> has 210 prompts. Each names one to three object categories with 1 to 8 instances per category. The four backbones are Wan2.1-T2V-1.3B, Wan2.2-T2V-5B, Wan2.1-T2V-14B and MiniMax H3, all with frozen weights.</aside>
+          <p>We introduce OTC (Observe, Think, and Carry), a training-free framework that separates numerically aligned anchor generation from temporal propagation. Observe identifies instances in a draft anchor latent by associating self-attention clusters with object categories through cross-attention. Think performs localized edits and verifies their outcomes by recounting. Carry uses the resulting numerical anchor latent as a spatial reference during video generation. Carry Guidance (Carry-CFG) combines text guidance with the contrast between predictions conditioned on the clean anchor and its re-noised counterpart, allocating stronger anchor guidance to instance regions.</p>
+          <p>Experiments on CountBench across four video diffusion backbones show average gains of 9.0 and 6.6 percentage points in counting accuracy and temporal count consistency, respectively, over the corresponding base configurations. Under the same evaluation settings, OTC also outperforms NUMINA.</p>
+        </section>
+
+        <section class="sec" id="motivation">
+          <p class="eyebrow">Motivation</p>
+          <h2>When can we count the objects, and when can we edit them?</h2>
+          <p>We probed Wan2.1-T2V-1.3B on 30 single-noun CountBench prompts. At each denoising step we read instance counts from attention and compared them with the finished video. We also started a one-instance edit at that step and checked whether the final count moved in the intended direction.</p>
+          <aside class="note"><b>Setup</b> 30 prompts with 2 to 6 target objects, one seed, 50 sampling steps, counts from raw Grounding DINO boxes. The top axis gives the noise level σ<sub>t</sub>, which stays near 1 for many steps under flow shift 5.</aside>
+          <p>Edits work in the first few steps, when attention counts rarely match the finished video. Agreement peaks at step 10, and by then the net edit effect is close to zero. OTC therefore completes and verifies one anchor frame before it generates the rest of the video.</p>
+          <figure class="fig wide">
+            <div class="legend" aria-hidden="true">
+              <span><i class="sw blue"></i>Count readout agreement (%)</span>
+              <span><i class="sw teal"></i>Net edit effect, intended minus opposite (pp)</span>
+              <span><i class="sw dash"></i>Intended-direction rate (%)</span>
+            </div>
+            <div class="chart" id="dilemma" tabindex="0" role="img" aria-label="Two-panel chart over denoising steps 0 to 45. Count readout agreement rises from 5.3 percent at step 0 to a peak of 24.7 percent at step 10. The net edit effect is 5.6 points at step 0 and 4.5 at step 5, then stays near zero from step 10."></div>
+            <figcaption class="fig-cap">Top, share of comparisons in which the attention-based count at step <i>t</i> equals the detector count of the finished video, over five frames per prompt. Bottom, rate of the intended one-instance change minus the opposite change over frames 10–81. Bands are 95% bootstrap intervals over prompts. Hover or tap the chart to read each step, or use the arrow keys.</figcaption>
+            <details class="data">
+              <summary>Show data</summary>
+              <div class="tbl-wrap"><table id="dilemma-table"></table></div>
+            </details>
+          </figure>
+        </section>
+
+        <section class="sec" id="method">
+          <p class="eyebrow">Method</p>
+          <h2>Observe, Think, Carry</h2>
+          <p class="lede">OTC separates numerically aligned anchor generation from video generation. Observe and Think build a single-frame anchor latent with the right number of instances. Carry then generates the video around that anchor.</p>
+          <aside class="note">Observe and Think read attention from the generator itself. No detector or language model runs during generation.</aside>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-l" aria-hidden="true">O</span>
+              <div>
+                <h3>Observe<span>reads the anchor</span></h3>
+                <p>Four first-frame noise candidates are denoised to step 20 of 50, and the one whose attention counts sit closest to the prompt is kept. The completed draft is probed once at σ = 0.5. Self-attention clusters matched to noun cross-attention give each instance a mask and a category.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-l" aria-hidden="true">T</span>
+              <div>
+                <h3>Think<span>fixes the count</span></h3>
+                <p>The draft is scored by its count error. Think applies one edit at a time. It removes an instance, copies a confident one with perspective-consistent placement, or grows a new one from noise. Every edit is recounted and kept only if the score improves, with at most four proposals per anchor.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-l" aria-hidden="true">C</span>
+              <div>
+                <h3>Carry<span>keeps it in every frame</span></h3>
+                <p>The verified anchor latent stays fixed in the first-frame slot while the other frames are denoised. Self-attention links later tokens to anchor instances. Carry-CFG strengthens guidance on those tokens and suppresses the noun on background tokens.</p>
+              </div>
+            </li>
+          </ol>
+          <figure class="fig wide screen pipeline" id="pipeline">
+            <div class="pl-head">
+              <div class="pl-steps" role="group" aria-label="Pipeline stage">
+                <button type="button" class="pl-step"><b>O</b>Observe<i></i></button>
+                <button type="button" class="pl-step"><b>T</b>Think<i></i></button>
+                <button type="button" class="pl-step"><b>C</b>Carry<i></i></button>
+                <button type="button" class="pl-step last">Result<i></i></button>
+              </div>
+              <button class="icon-btn pl-play" type="button" aria-label="Play"></button>
+            </div>
+            <div class="pl-view">
+              <img class="pl-fallback" src="assets/fig3_overview.webp" width="2700" height="1500" alt="Overview of OTC from the paper." loading="lazy">
+              <p class="pl-prompt">“<span>Four kayaks</span> racing down a foaming white-water river.”</p>
+            </div>
+            <p class="pl-caption" aria-live="off"><b>Observe.</b> Four candidate anchor noises are denoised to step 20 of 50, and attention gives each a rough count.</p>
+          </figure>
+          <p class="fig-cap">The animation illustrates the editing steps on a 20 × 12 token grid. Taller tokens indicate more noise. The final images come from the four-kayak K/V variant clip below.</p>
+          <figure class="fig wide">
+            <div class="fig-head">
+              <div class="seg" id="mx-tabs" role="tablist" aria-label="Method figure views"></div>
+            </div>
+            <div class="plate" role="tabpanel" id="mx-panel">
+              <button class="zoom" type="button" id="zoom-open" aria-label="Open this view at full size">
+                <img id="mx-img" src="assets/fig3_overview.webp" width="2700" height="1500" alt="Overview of OTC from the paper.">
+              </button>
+            </div>
+            <figcaption class="fig-cap" id="mx-cap"></figcaption>
+          </figure>
+          <p>Carry-CFG adds a second contrast to text guidance. It compares predictions conditioned on the clean anchor and on a re-noised copy of it. Λ<sub>t</sub> raises this contrast on tokens that attention links to an anchor instance and leaves background tokens at ordinary strength, which keeps room for scene and camera motion.</p>
+          <aside class="note"><b>Schedule</b> On Wan, Carry-CFG runs for the first 15 of 50 steps. Later steps use ordinary text guidance conditioned on the anchor.</aside>
+          <div class="eq wide tex2jax_process" role="math" aria-label="Carry-CFG velocity equation">
+            <div class="eq-wide">
+\[
+\hat v_t = v_t(c_\varnothing \mid \breve x^a_t)
++ \underbrace{\Lambda_t \odot \big[\, v_t(c_\varnothing \mid x^a) - v_t(c_\varnothing \mid \breve x^a_t) \,\big]}_{\text{clean vs. re-noised anchor}}
++ \underbrace{s_T \big[\, v_t(c \mid x^a) - v_t(c_\varnothing \mid x^a) \,\big]}_{\text{text guidance}}
+\]
+\[
+\Lambda_t(f,j) = \begin{cases} s_I & \text{token tracked to an anchor instance} \\ s_0 & \text{background token} \end{cases} \qquad s_I > s_0
+\]
+            </div>
+            <div class="eq-narrow">
+\[
+\begin{aligned}
+&\hat v_t = v_t(c_\varnothing \mid \breve x^a_t) \\
+&\quad + \underbrace{\Lambda_t \odot \big[\, v_t(c_\varnothing \mid x^a) - v_t(c_\varnothing \mid \breve x^a_t) \,\big]}_{\text{clean vs. re-noised anchor}} \\
+&\quad + \underbrace{s_T \big[\, v_t(c \mid x^a) - v_t(c_\varnothing \mid x^a) \,\big]}_{\text{text guidance}}
+\end{aligned}
+\]
+\[
+\Lambda_t(f,j) = \begin{cases} s_I & \text{token tracked to} \\ & \text{an anchor instance} \\ s_0 & \text{background token} \end{cases}
+\]
+\[
+s_I > s_0
+\]
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="results">
+          <p class="eyebrow">Results</p>
+          <h2>Count accuracy improves across four backbones</h2>
+          <p class="lede">On CountBench, OTC raises counting accuracy over the base sampler by 4.6 to 15.2 points and outperforms our reproduction of NUMINA on all four backbones.</p>
+          <aside class="note"><b>CountAcc</b> is exact agreement with the target count, averaged over categories and all 81 frames. <b>TC</b> is adjacent-frame count agreement, whether or not the count is correct.</aside>
+          <p>The gain holds as the generator grows. The 14B Wan backbone still improves by 9.4 points over Base, and on MiniMax H3 OTC leads all five metrics, including temporal consistency.</p>
+          <figure class="fig wide">
+            <div class="fig-head">
+              <h3 id="res-title">Counting accuracy on CountBench (%)</h3>
+              <div class="seg" id="res-seg" role="group" aria-label="Metric">
+                <button type="button" data-metric="acc" aria-pressed="true">Counting accuracy</button>
+                <button type="button" data-metric="tc" aria-pressed="false">Temporal consistency</button>
+              </div>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span><i class="sw ring"></i>Base (original prompt on H3)</span>
+              <span><i class="sw dot blue"></i>NUMINA, reproduced</span>
+              <span><i class="sw dot acc"></i>OTC (ours)</span>
+              <span><i class="sw gain"></i>Gain over Base</span>
+            </div>
+            <div class="chart" id="results-chart"></div>
+            <figcaption class="fig-cap">Gains use unrounded scores, as in the paper. MiniMax H3 runs the 12-step distilled INT8 configuration. Hover, tap or focus a point for its value.</figcaption>
+          </figure>
+          <p>The extra cost is small. On the 40-prompt development set with Wan2.1-T2V-1.3B, OTC adds 8.6 s per video to the base sampler, while NUMINA adds 188.5 s.</p>
+          <aside class="note"><b>Development set</b> 40 prompts disjoint from both benchmarks, used to validate probe layers and guidance scales.</aside>
+          <div class="bars" role="img" aria-label="Generation time per video on the development set. Base 224.7 seconds, OTC 233.3 seconds, NUMINA 413.2 seconds.">
+            <div class="bar-row"><span class="bar-name">Base</span><span class="bar-track"><span class="bar-fill" style="width: 54.4%"></span></span><span class="bar-val">224.7 s</span></div>
+            <div class="bar-row ours"><span class="bar-name">OTC</span><span class="bar-track"><span class="bar-fill" style="width: 56.5%"></span></span><span class="bar-val">233.3 s <small>+8.6</small></span></div>
+            <div class="bar-row numina"><span class="bar-name">NUMINA</span><span class="bar-track"><span class="bar-fill" style="width: 100%"></span></span><span class="bar-val">413.2 s <small>+188.5</small></span></div>
+          </div>
+          <div class="fig wide">
+            <div class="seg" id="tbl-tabs" role="tablist" aria-label="Result tables">
+              <button role="tab" type="button" aria-selected="true" aria-controls="tbl-wan" id="t-wan">CountBench · Wan</button>
+              <button role="tab" type="button" aria-selected="false" aria-controls="tbl-h3" id="t-h3" tabindex="-1">CountBench · H3</button>
+              <button role="tab" type="button" aria-selected="false" aria-controls="tbl-comp" id="t-comp" tabindex="-1">T2V-CompBench</button>
+              <button role="tab" type="button" aria-selected="false" aria-controls="tbl-dev" id="t-dev" tabindex="-1">Development set</button>
+            </div>
+            <div class="tbl-wrap" id="tbl-wan" role="tabpanel" aria-labelledby="t-wan">
+              <table>
+                <thead><tr><th>Method</th><th>CountAcc ↑</th><th>TC ↑</th><th>CLIP ↑</th></tr></thead>
+                <tbody>
+                  <tr class="group"><td colspan="4">Wan2.1-T2V-1.3B<small>832×480 · 81 frames</small></td></tr>
+                  <tr><td>Base</td><td>41.1</td><td>85.3</td><td>34.3</td></tr>
+                  <tr><td>NUMINA</td><td>42.2</td><td>83.7</td><td>34.4</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">45.7<span class="d">+4.6</span></td><td class="best">90.8<span class="d">+5.5</span></td><td class="best">35.5<span class="d">+1.2</span></td></tr>
+                  <tr class="group"><td colspan="4">Wan2.2-T2V-5B<small>1280×704 · 81 frames</small></td></tr>
+                  <tr><td>Base</td><td>45.2</td><td>86.4</td><td>33.8</td></tr>
+                  <tr><td>NUMINA</td><td>45.9</td><td>86.4</td><td>34.1</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">51.9<span class="d">+6.7</span></td><td class="best">89.0<span class="d">+2.6</span></td><td class="best">34.9<span class="d">+1.1</span></td></tr>
+                  <tr class="group"><td colspan="4">Wan2.1-T2V-14B<small>1280×720 · 81 frames</small></td></tr>
+                  <tr><td>Base</td><td>54.3</td><td>84.3</td><td>34.3</td></tr>
+                  <tr><td>NUMINA</td><td>58.6</td><td>88.3</td><td>34.3</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">63.7<span class="d">+9.4</span></td><td class="best">90.9<span class="d">+6.6</span></td><td class="best">35.8<span class="d">+1.5</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tbl-wrap" id="tbl-h3" role="tabpanel" aria-labelledby="t-h3" hidden>
+              <table>
+                <thead><tr><th>MiniMax H3</th><th>CountAcc ↑</th><th>TC ↑</th><th>C&amp;S ↑</th><th>All-Cat. ↑</th><th>CLIP ↑</th></tr></thead>
+                <tbody>
+                  <tr><td>Original prompt</td><td>26.7</td><td>63.8</td><td>23.0</td><td>18.0</td><td>30.2</td></tr>
+                  <tr><td>Prompt enhancement</td><td>38.2</td><td>75.1</td><td>34.8</td><td>28.1</td><td>31.3</td></tr>
+                  <tr><td>Seed search</td><td>34.2</td><td>69.0</td><td>32.8</td><td>26.1</td><td>31.5</td></tr>
+                  <tr><td>NUMINA</td><td>39.4</td><td>72.8</td><td>36.0</td><td>29.6</td><td>32.2</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">41.9</td><td class="best">75.6</td><td class="best">38.7</td><td class="best">33.0</td><td class="best">32.6</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tbl-wrap" id="tbl-comp" role="tabpanel" aria-labelledby="t-comp" hidden>
+              <table>
+                <thead><tr><th>Wan2.1-T2V-1.3B</th><th>CountAcc ↑</th><th>TC ↑</th><th>C&amp;S ↑</th><th>All-Cat. ↑</th><th>CLIP ↑</th></tr></thead>
+                <tbody>
+                  <tr><td>Base</td><td>58.2</td><td>87.8</td><td>55.8</td><td>48.3</td><td>28.8</td></tr>
+                  <tr><td>NUMINA</td><td>59.2</td><td>89.1</td><td>57.1</td><td>49.8</td><td>28.4</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">73.2</td><td class="best">89.8</td><td class="best">69.0</td><td class="best">69.4</td><td class="best">29.7</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tbl-wrap" id="tbl-dev" role="tabpanel" aria-labelledby="t-dev" hidden>
+              <table>
+                <thead><tr><th>40 prompts · Wan2.1-T2V-1.3B</th><th>CountAcc ↑</th><th>TC ↑</th><th>CLIP ↑</th><th>Time (s) ↓</th></tr></thead>
+                <tbody>
+                  <tr><td>Base</td><td>57.7</td><td>85.6</td><td>31.8</td><td class="best">224.7</td></tr>
+                  <tr><td>NUMINA</td><td>59.3</td><td>86.9</td><td>32.2</td><td>413.2</td></tr>
+                  <tr class="ours"><td>OTC (ours)</td><td class="best">73.2</td><td class="best">93.4</td><td class="best">32.9</td><td>233.3</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fig-cap"><b>C&amp;S</b> is the share of video and category pairs that are correct in all 81 frames. <b>All-Cat.</b> is the share of frames in which every category is correct. <b>CLIP</b> is the mean frame–prompt similarity with ViT-B/32, scaled by 100. Best scores are in bold.</p>
+          </div>
+        </section>
+
+        <section class="sec" id="videos">
+          <p class="eyebrow">Videos</p>
+          <h2>Full clips on Wan2.1, side by side</h2>
+          <p>Compare three synchronized clips for each development prompt. Base and NUMINA each select one of four complete videos. Our K/V variant selects one of four motion drafts and generates the final video with seed 42 and image guidance scale 1.</p>
+          <aside class="note"><b>On count</b> gives the number of frames, out of 81, in which per-frame detection finds the prompted number for every object category.</aside>
+          <figure class="fig wide screen vplayer" id="vplayer">
+            <div class="g-top">
+              <div class="chips" id="v-pick" role="tablist" aria-label="Wan2.1 examples"></div>
+              <p class="v-spec">Wan2.1-T2V-1.3B · 832×480 · 81 frames</p>
+            </div>
+            <p class="player-prompt" id="v-prompt">“<span class="cnt">Three cowboys</span> riding <span class="cnt">three horses</span> through a dusty canyon.”</p>
+            <div class="vids" id="v-panel" role="tabpanel">
+              <figure class="viewer">
+                <div class="vid-media"><video muted playsinline preload="none" width="832" height="480" poster="assets/videos/cowboys_base.jpg" aria-label="Base, Three cowboys riding three horses through a dusty canyon."></video></div>
+                <figcaption class="v-cap"><a class="v-name clip-link" href="assets/videos/cowboys_base.mp4">Base<small>Open clip ↗</small></a><span class="v-total"><b>71</b>/81 on count</span></figcaption>
+              </figure>
+              <figure class="viewer">
+                <div class="vid-media"><video muted playsinline preload="none" width="832" height="480" poster="assets/videos/cowboys_numina.jpg" aria-label="NUMINA, Three cowboys riding three horses through a dusty canyon."></video></div>
+                <figcaption class="v-cap"><a class="v-name clip-link" href="assets/videos/cowboys_numina.mp4">NUMINA<small>Open clip ↗</small></a><span class="v-total"><b>39</b>/81 on count</span></figcaption>
+              </figure>
+              <figure class="viewer ours">
+                <div class="vid-media"><video muted playsinline preload="none" width="832" height="480" poster="assets/videos/cowboys_otc.jpg" aria-label="K/V variant, Three cowboys riding three horses through a dusty canyon."></video></div>
+                <figcaption class="v-cap"><a class="v-name clip-link" href="assets/videos/cowboys_otc.mp4">K/V variant<small>Open clip ↗</small></a><span class="v-total"><b>76</b>/81 on count</span></figcaption>
+              </figure>
+            </div>
+            <div class="g-ctrl">
+              <button class="icon-btn" id="v-play" type="button" aria-label="Play"></button>
+              <input type="range" id="v-range" min="1" max="81" step="1" value="1" aria-label="Frame">
+              <output id="v-out" for="v-range">Frame 1 / 81</output>
+              <button class="v-rate" id="v-rate" type="button" aria-pressed="false">0.5×</button>
+            </div>
+          </figure>
+          <p class="fig-cap">All three methods use Wan2.1-T2V-1.3B. The four examples were selected for realism and subject visibility. Each clip has 81 frames at 16 fps. Drag the slider to inspect the same frame across methods, or play at half speed.</p>
+        </section>
+
+        <section class="sec" id="gallery">
+          <p class="eyebrow">Gallery</p>
+          <h2>Five sailboats, frame by frame</h2>
+          <p>We gave one development prompt to four commercial video models and to OTC running on the open Wan2.1-T2V-1.3B. Pick a model to compare with OTC, then move through the frames.</p>
+          <figure class="fig wide screen gallery">
+            <div class="g-top">
+              <p class="player-prompt">“Five sailboats drifting across a wide bay, from the shore to the horizon.”</p>
+              <div class="chips" id="g-pick" role="tablist" aria-label="Model compared with OTC"></div>
+            </div>
+            <div class="ab" role="tabpanel" id="g-panel">
+              <figure class="ab-pane" id="ab-left">
+                <div class="frame"><img alt="" width="960" height="540" decoding="async"><div class="boxes"></div></div>
+                <figcaption class="ab-cap"><span class="ab-name"></span><span class="ab-note"></span></figcaption>
+              </figure>
+              <figure class="ab-pane ours" id="ab-right">
+                <div class="frame"><img alt="" width="832" height="468" decoding="async"><div class="boxes"></div></div>
+                <figcaption class="ab-cap"><span class="ab-name"></span><span class="ab-note"></span></figcaption>
+              </figure>
+            </div>
+            <div class="g-ctrl">
+              <button class="icon-btn" id="g-play" type="button" aria-label="Play"></button>
+              <input type="range" id="g-range" min="0" max="8" step="1" value="4" aria-label="Frame">
+              <output id="g-out" for="g-range">Frame 41</output>
+            </div>
+            <div class="g-matrix-wrap"><div class="g-matrix" id="g-matrix"></div></div>
+          </figure>
+          <p class="fig-cap">Red boxes mark sailboats beyond the five the prompt asks for, as annotated in the paper’s figure. OTC runs on Wan2.1-T2V-1.3B. Frames are sampled every ten frames from the first 81 frames, or from the last 81 for Muse Video (source frames 160–240). All views are cropped to 16:9. These are selected outputs, and the comparison concerns only the frames shown.</p>
+        </section>
+
+        <section class="sec" id="cite">
+          <p class="eyebrow">Citation</p>
+          <h2>BibTeX</h2>
+          <div class="bib">
+            <button class="copy" type="button" id="copy-bib">Copy</button>
+<pre id="bib">@misc{ma2026countonce,
+  title  = {Count Once, Carry Through: A Training-Free Framework
+            for Numerically Aligned Text-to-Video Generation},
+  author = {Ma, HaoYuan and Zhao, Haoxiang and Zhu, Tianqin and Hao, Pinyue
+            and Zhang, Li and Gao, Jie and Ma, Zhiyuan},
+  year   = {2026}
+}</pre>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="shell foot">
+    <span><span class="wm-mark">O<i>T</i>C</span>&nbsp;&nbsp;Count Once, Carry Through</span>
+    <a href="assets/paper/OTC.pdf">Read the paper (PDF)</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Method figure at full size" hidden>
+  <div class="lb-bar"><button type="button" id="zoom-close">Close</button></div>
+  <div class="lb-scroll"><img id="lb-img" src="assets/fig3_overview.webp" alt="Method figure at full size." loading="lazy"></div>
+</div>
+
+<script type="application/json" id="otc-data">{"examples":[{"key":"deer","target":2,"prompt":"Two deer running through a meadow, leaping over fallen branches.","hires":true,"rows":[{"strip":"000000000011110100000000000000000000100000000100101100000000000000000000000011101","frames":{"10":"assets/deer/base_f010.jpg","34":"assets/deer/base_f034.jpg","57":"assets/deer/base_f057.jpg","81":"assets/deer/base_f081.jpg"},"counts":[1,1,1,1,1,1,1,1,1,1,2,2,2,2,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,3,3,3,3,3,3,3,3,2,1,1,2,3,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,2],"boxes":{"10":[[0.0007,0.1099,0.4166,0.6535]],"34":[[0.0164,0.1575,0.455,0.6259]],"57":[[0.1022,0.1373,0.4256,0.6868]],"81":[[0.165,0.0813,0.5039,0.75],[0.1653,0.0819,0.4009,0.7501]]}},{"strip":"000000000000000000000000000000000000010101101100010000000000000000000001011111111","frames":{"10":"assets/deer/numina_f010.jpg","34":"assets/deer/numina_f034.jpg","57":"assets/deer/numina_f057.jpg","81":"assets/deer/numina_f081.jpg"},"counts":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,3,3,3,3,3,3,2,3,2,3,2,2,3,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,2,2,2,2,2,2,2],"boxes":{"10":[[0.0008,0.1131,0.4161,0.6575]],"34":[[0.002,0.1681,0.4769,0.6206],[0.0022,0.1681,0.4128,0.6176],[0.0281,0.3145,0.4515,0.474]],"57":[[0.0824,0.1541,0.4562,0.6596]],"81":[[0.1594,0.0767,0.4076,0.7565],[0.3512,0.3836,0.221,0.4425]]}},{"strip":"111111111111111111111111111111111111111111111111111111111111111111111111111111111","frames":{"10":"assets/deer/otc_f010.jpg","34":"assets/deer/otc_f034.jpg","57":"assets/deer/otc_f057.jpg","81":"assets/deer/otc_f081.jpg"},"counts":[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],"boxes":{"10":[[0.4283,0.0264,0.5413,0.7588],[0.0925,0.3081,0.6592,0.6069]],"34":[[0.4082,0.0829,0.4577,0.809],[0.0997,0.2482,0.6399,0.681]],"57":[[0.3839,0.1335,0.521,0.7928],[0.1474,0.245,0.5916,0.6463]],"81":[[0.35,0.1695,0.6109,0.7698],[0.1961,0.2259,0.6314,0.6944]]}}]},{"key":"chefs","target":4,"prompt":"Four chefs preparing meals in a food market.","hires":false,"rows":[{"strip":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","frames":{"10":"assets/teaser/e2_r1_f1.jpg","34":"assets/teaser/e2_r1_f2.jpg","57":"assets/teaser/e2_r1_f3.jpg","81":"assets/teaser/e2_r1_f4.jpg"}},{"strip":"000000000000000000000000000000000000000000000000000000000000000000001100010100000","frames":{"10":"assets/teaser/e2_r2_f1.jpg","34":"assets/teaser/e2_r2_f2.jpg","57":"assets/teaser/e2_r2_f3.jpg","81":"assets/teaser/e2_r2_f4.jpg"}},{"strip":"111111111111111111111111111111111111111111111111111111111111111111111111111111111","frames":{"10":"assets/teaser/e2_r3_f1.jpg","34":"assets/teaser/e2_r3_f2.jpg","57":"assets/teaser/e2_r3_f3.jpg","81":"assets/teaser/e2_r3_f4.jpg"}}]},{"key":"hikers","target":5,"prompt":"Five hikers crossing a wooden bridge over a river.","hires":false,"rows":[{"strip":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","frames":{"10":"assets/teaser/e3_r1_f1.jpg","34":"assets/teaser/e3_r1_f2.jpg","57":"assets/teaser/e3_r1_f3.jpg","81":"assets/teaser/e3_r1_f4.jpg"}},{"strip":"000000000000000000000000000000000000000000000000001100000010101110011000000000000","frames":{"10":"assets/teaser/e3_r2_f1.jpg","34":"assets/teaser/e3_r2_f2.jpg","57":"assets/teaser/e3_r2_f3.jpg","81":"assets/teaser/e3_r2_f4.jpg"}},{"strip":"111111111111111111111111111111111111111111111111111111111111111111111111111111111","frames":{"10":"assets/teaser/e3_r3_f1.jpg","34":"assets/teaser/e3_r3_f2.jpg","57":"assets/teaser/e3_r3_f3.jpg","81":"assets/teaser/e3_r3_f4.jpg"}}]},{"key":"windmills","target":3,"prompt":"Three windmills are turning behind a house.","hires":false,"rows":[{"strip":"000000000000000000000000000100000000000000000000000000000000000000000000000000000","frames":{"10":"assets/teaser/e4_r1_f1.jpg","34":"assets/teaser/e4_r1_f2.jpg","57":"assets/teaser/e4_r1_f3.jpg","81":"assets/teaser/e4_r1_f4.jpg"}},{"strip":"000000000000000000000000000000000000000000000000000000000000000000000000000000000","frames":{"10":"assets/teaser/e4_r2_f1.jpg","34":"assets/teaser/e4_r2_f2.jpg","57":"assets/teaser/e4_r2_f3.jpg","81":"assets/teaser/e4_r2_f4.jpg"}},{"strip":"111111111111111111111111111111111111111111111111111111111111111111111111111111111","frames":{"10":"assets/teaser/e4_r3_f1.jpg","34":"assets/teaser/e4_r3_f2.jpg","57":"assets/teaser/e4_r3_f3.jpg","81":"assets/teaser/e4_r3_f4.jpg"}}]}],"dilemma":[{"t":0,"readout":5.33,"readout_ci":[2.0,10.0],"net":5.6,"net_ci":[-1.16,12.13],"intended":14.0},{"t":5,"readout":13.33,"readout_ci":[8.0,18.67],"net":4.47,"net_ci":[1.69,8.01],"intended":9.79},{"t":10,"readout":24.67,"readout_ci":[15.33,34.67],"net":0.74,"net_ci":[-0.6,1.94],"intended":6.44},{"t":15,"readout":24.0,"readout_ci":[13.33,35.33],"net":-0.88,"net_ci":[-3.43,1.27],"intended":5.0},{"t":20,"readout":22.67,"readout_ci":[12.0,34.67],"net":0.53,"net_ci":[-0.93,1.81],"intended":4.91},{"t":25,"readout":23.33,"readout_ci":[12.0,35.33],"net":-0.72,"net_ci":[-1.62,-0.02],"intended":3.4},{"t":30,"readout":16.67,"readout_ci":[7.33,27.33],"net":0.42,"net_ci":[-0.35,1.25],"intended":3.96},{"t":35,"readout":15.33,"readout_ci":[6.67,26.0],"net":0.0,"net_ci":[-0.37,0.35],"intended":3.45},{"t":40,"readout":14.67,"readout_ci":[4.67,26.0],"net":0.12,"net_ci":[-0.25,0.51],"intended":3.08},{"t":45,"readout":14.67,"readout_ci":[5.33,26.0],"net":-0.02,"net_ci":[-0.35,0.32],"intended":2.87}],"sailboats":{"prompt":"Five sailboats drifting across a wide bay, from the shore to the horizon.","models":[{"name":"Kling 4.0 Flash","slug":"kling","frames":[{"frame":1,"src":"assets/sailboats/kling_f01.jpg","thumb":"assets/sailboats/thumbs/kling_f01.jpg","boxes":[]},{"frame":11,"src":"assets/sailboats/kling_f11.jpg","thumb":"assets/sailboats/thumbs/kling_f11.jpg","boxes":[]},{"frame":21,"src":"assets/sailboats/kling_f21.jpg","thumb":"assets/sailboats/thumbs/kling_f21.jpg","boxes":[]},{"frame":31,"src":"assets/sailboats/kling_f31.jpg","thumb":"assets/sailboats/thumbs/kling_f31.jpg","boxes":[]},{"frame":41,"src":"assets/sailboats/kling_f41.jpg","thumb":"assets/sailboats/thumbs/kling_f41.jpg","boxes":[]},{"frame":51,"src":"assets/sailboats/kling_f51.jpg","thumb":"assets/sailboats/thumbs/kling_f51.jpg","boxes":[]},{"frame":61,"src":"assets/sailboats/kling_f61.jpg","thumb":"assets/sailboats/thumbs/kling_f61.jpg","boxes":[]},{"frame":71,"src":"assets/sailboats/kling_f71.jpg","thumb":"assets/sailboats/thumbs/kling_f71.jpg","boxes":[]},{"frame":81,"src":"assets/sailboats/kling_f81.jpg","thumb":"assets/sailboats/thumbs/kling_f81.jpg","boxes":[]}]},{"name":"Veo 3","slug":"veo3","frames":[{"frame":1,"src":"assets/sailboats/veo3_f01.jpg","thumb":"assets/sailboats/thumbs/veo3_f01.jpg","boxes":[]},{"frame":11,"src":"assets/sailboats/veo3_f11.jpg","thumb":"assets/sailboats/thumbs/veo3_f11.jpg","boxes":[]},{"frame":21,"src":"assets/sailboats/veo3_f21.jpg","thumb":"assets/sailboats/thumbs/veo3_f21.jpg","boxes":[]},{"frame":31,"src":"assets/sailboats/veo3_f31.jpg","thumb":"assets/sailboats/thumbs/veo3_f31.jpg","boxes":[]},{"frame":41,"src":"assets/sailboats/veo3_f41.jpg","thumb":"assets/sailboats/thumbs/veo3_f41.jpg","boxes":[]},{"frame":51,"src":"assets/sailboats/veo3_f51.jpg","thumb":"assets/sailboats/thumbs/veo3_f51.jpg","boxes":[]},{"frame":61,"src":"assets/sailboats/veo3_f61.jpg","thumb":"assets/sailboats/thumbs/veo3_f61.jpg","boxes":[]},{"frame":71,"src":"assets/sailboats/veo3_f71.jpg","thumb":"assets/sailboats/thumbs/veo3_f71.jpg","boxes":[]},{"frame":81,"src":"assets/sailboats/veo3_f81.jpg","thumb":"assets/sailboats/thumbs/veo3_f81.jpg","boxes":[]}]},{"name":"Seedance 2.0","slug":"seedance","frames":[{"frame":1,"src":"assets/sailboats/seedance_f01.jpg","thumb":"assets/sailboats/thumbs/seedance_f01.jpg","boxes":[]},{"frame":11,"src":"assets/sailboats/seedance_f11.jpg","thumb":"assets/sailboats/thumbs/seedance_f11.jpg","boxes":[]},{"frame":21,"src":"assets/sailboats/seedance_f21.jpg","thumb":"assets/sailboats/thumbs/seedance_f21.jpg","boxes":[]},{"frame":31,"src":"assets/sailboats/seedance_f31.jpg","thumb":"assets/sailboats/thumbs/seedance_f31.jpg","boxes":[]},{"frame":41,"src":"assets/sailboats/seedance_f41.jpg","thumb":"assets/sailboats/thumbs/seedance_f41.jpg","boxes":[]},{"frame":51,"src":"assets/sailboats/seedance_f51.jpg","thumb":"assets/sailboats/thumbs/seedance_f51.jpg","boxes":[]},{"frame":61,"src":"assets/sailboats/seedance_f61.jpg","thumb":"assets/sailboats/thumbs/seedance_f61.jpg","boxes":[]},{"frame":71,"src":"assets/sailboats/seedance_f71.jpg","thumb":"assets/sailboats/thumbs/seedance_f71.jpg","boxes":[]},{"frame":81,"src":"assets/sailboats/seedance_f81.jpg","thumb":"assets/sailboats/thumbs/seedance_f81.jpg","boxes":[]}]},{"name":"Muse Video","slug":"muse","frames":[{"frame":1,"src":"assets/sailboats/muse_f01.jpg","thumb":"assets/sailboats/thumbs/muse_f01.jpg","boxes":[[0.7605,0.4396,0.0503,0.1129]]},{"frame":11,"src":"assets/sailboats/muse_f11.jpg","thumb":"assets/sailboats/thumbs/muse_f11.jpg","boxes":[[0.7362,0.4409,0.0503,0.1116]]},{"frame":21,"src":"assets/sailboats/muse_f21.jpg","thumb":"assets/sailboats/thumbs/muse_f21.jpg","boxes":[[0.712,0.4409,0.0503,0.1116]]},{"frame":31,"src":"assets/sailboats/muse_f31.jpg","thumb":"assets/sailboats/thumbs/muse_f31.jpg","boxes":[[0.687,0.4396,0.0503,0.1102]]},{"frame":41,"src":"assets/sailboats/muse_f41.jpg","thumb":"assets/sailboats/thumbs/muse_f41.jpg","boxes":[[0.6645,0.4396,0.0495,0.1102]]},{"frame":51,"src":"assets/sailboats/muse_f51.jpg","thumb":"assets/sailboats/thumbs/muse_f51.jpg","boxes":[[0.641,0.4409,0.0503,0.1084]]},{"frame":61,"src":"assets/sailboats/muse_f61.jpg","thumb":"assets/sailboats/thumbs/muse_f61.jpg","boxes":[[0.6167,0.4409,0.051,0.1084]]},{"frame":71,"src":"assets/sailboats/muse_f71.jpg","thumb":"assets/sailboats/thumbs/muse_f71.jpg","boxes":[[0.5933,0.4396,0.051,0.1084]]},{"frame":81,"src":"assets/sailboats/muse_f81.jpg","thumb":"assets/sailboats/thumbs/muse_f81.jpg","boxes":[[0.5715,0.4396,0.051,0.1084]]}]},{"name":"OTC (ours)","slug":"otc","frames":[{"frame":1,"src":"assets/sailboats/otc_f01.jpg","thumb":"assets/sailboats/thumbs/otc_f01.jpg","boxes":[]},{"frame":11,"src":"assets/sailboats/otc_f11.jpg","thumb":"assets/sailboats/thumbs/otc_f11.jpg","boxes":[]},{"frame":21,"src":"assets/sailboats/otc_f21.jpg","thumb":"assets/sailboats/thumbs/otc_f21.jpg","boxes":[]},{"frame":31,"src":"assets/sailboats/otc_f31.jpg","thumb":"assets/sailboats/thumbs/otc_f31.jpg","boxes":[]},{"frame":41,"src":"assets/sailboats/otc_f41.jpg","thumb":"assets/sailboats/thumbs/otc_f41.jpg","boxes":[]},{"frame":51,"src":"assets/sailboats/otc_f51.jpg","thumb":"assets/sailboats/thumbs/otc_f51.jpg","boxes":[]},{"frame":61,"src":"assets/sailboats/otc_f61.jpg","thumb":"assets/sailboats/thumbs/otc_f61.jpg","boxes":[]},{"frame":71,"src":"assets/sailboats/otc_f71.jpg","thumb":"assets/sailboats/thumbs/otc_f71.jpg","boxes":[]},{"frame":81,"src":"assets/sailboats/otc_f81.jpg","thumb":"assets/sailboats/thumbs/otc_f81.jpg","boxes":[]}]}]},"method":{"panel_a":{"src":"assets/method/panel_a.webp","w":1752,"h":2000},"panel_b":{"src":"assets/method/panel_b.webp","w":1828,"h":1022},"panel_c":{"src":"assets/method/panel_c.webp","w":1828,"h":964}},"videos":{"fps":16,"frames":81,"cases":[{"key":"cowboys","prompt":"Three cowboys riding three horses through a dusty canyon.","emphasis":["Three cowboys","three horses"],"targets":[[3,"cowboys"],[3,"horses"]],"rows":[{"src":"assets/videos/cowboys_base.mp4","poster":"assets/videos/cowboys_base.jpg","correct":71},{"src":"assets/videos/cowboys_numina.mp4","poster":"assets/videos/cowboys_numina.jpg","correct":39},{"src":"assets/videos/cowboys_otc.mp4","poster":"assets/videos/cowboys_otc.jpg","correct":76}]},{"key":"kayaks","prompt":"Four kayaks racing down a foaming white-water river.","emphasis":["Four kayaks"],"targets":[[4,"kayaks"]],"rows":[{"src":"assets/videos/kayaks_base.mp4","poster":"assets/videos/kayaks_base.jpg","correct":62},{"src":"assets/videos/kayaks_numina.mp4","poster":"assets/videos/kayaks_numina.jpg","correct":75},{"src":"assets/videos/kayaks_otc.mp4","poster":"assets/videos/kayaks_otc.jpg","correct":80}]},{"key":"sailboats","prompt":"Five sailboats drifting across a wide bay, from the shore to the horizon.","emphasis":["Five sailboats"],"targets":[[5,"sailboats"]],"rows":[{"src":"assets/videos/sailboats_base.mp4","poster":"assets/videos/sailboats_base.jpg","correct":81},{"src":"assets/videos/sailboats_numina.mp4","poster":"assets/videos/sailboats_numina.jpg","correct":81},{"src":"assets/videos/sailboats_otc.mp4","poster":"assets/videos/sailboats_otc.jpg","correct":81}]},{"key":"balloon","prompt":"One hot-air balloon rising slowly over a misty valley at sunrise.","emphasis":["One hot-air balloon"],"targets":[[1,"hot-air balloon"]],"rows":[{"src":"assets/videos/balloon_base.mp4","poster":"assets/videos/balloon_base.jpg","correct":81},{"src":"assets/videos/balloon_numina.mp4","poster":"assets/videos/balloon_numina.jpg","correct":81},{"src":"assets/videos/balloon_otc.mp4","poster":"assets/videos/balloon_otc.jpg","correct":81}]}],"hero":{"key":"kayaks","prompt":"Four kayaks racing down a foaming white-water river.","correct":80,"anchor":"assets/hero/kayaks_f01.jpg","atlas":"assets/hero/kayaks_atlas.jpg","grid":[5,4],"frames":[1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81],"colors":["#7cb3d1","#82b7d4","#80b7d5","#80b8d6","#80b9d8","#7cb9d8","#77b5d5","#79b7d6","#7db8d8","#79b7d6","#7eb9d7","#7db9d8","#7db9d7","#7bb8d6","#7cb6d5","#7bb5d4","#79b2d1","#76b1d0","#72afce","#72afce","#6fadcd"],"render":{"fps":24,"length":120,"size":[1280,1000],"anchor":[[0.1189,0.4013],[0.1176,0.3965],[0.1162,0.3917],[0.1149,0.3869],[0.1136,0.382],[0.1123,0.3772],[0.1111,0.3724],[0.1098,0.3676],[0.1089,0.3673],[0.1084,0.3716],[0.108,0.3759],[0.1075,0.3802],[0.1071,0.3845],[0.1067,0.3887],[0.1064,0.393],[0.1061,0.3972],[0.1057,0.3992],[0.1051,0.399],[0.1045,0.3988],[0.104,0.3987],[0.1036,0.3985],[0.1032,0.3983],[0.1028,0.3982],[0.1025,0.3981],[0.1022,0.398],[0.1019,0.3979],[0.1017,0.3978],[0.1016,0.3978],[0.1015,0.3977],[0.1014,0.3977],[0.1014,0.3977],[0.1014,0.3977],[0.1015,0.3977],[0.1016,0.3978],[0.1017,0.3978],[0.1019,0.3979],[0.1022,0.398],[0.1025,0.3981],[0.1028,0.3982],[0.1032,0.3983],[0.1036,0.3985],[0.104,0.3987],[0.1045,0.3988],[0.1051,0.399],[0.1057,0.3992],[0.1063,0.3994],[0.1069,0.3997],[0.1076,0.3999],[0.1083,0.4001],[0.1091,0.4004],[0.1099,0.4007],[0.1107,0.4009],[0.1115,0.4012],[0.1124,0.4015],[0.1133,0.4018],[0.1142,0.4021],[0.1152,0.4024],[0.1161,0.4027],[0.1171,0.403],[0.1181,0.4033],[0.1191,0.4036],[0.1201,0.4039],[0.1211,0.4042],[0.1221,0.4045],[0.1231,0.4048],[0.1241,0.4051],[0.1251,0.4054],[0.1261,0.4057],[0.1271,0.406],[0.1281,0.4062],[0.129,0.4065],[0.1299,0.4068],[0.1308,0.407],[0.1317,0.4072],[0.1325,0.4075],[0.1333,0.4077],[0.1341,0.4079],[0.1348,0.4081],[0.1355,0.4083],[0.1361,0.4084],[0.1367,0.4086],[0.1372,0.4087],[0.1377,0.4089],[0.1382,0.409],[0.1385,0.4091],[0.1389,0.4092],[0.1391,0.4092],[0.1393,0.4093],[0.1395,0.4093],[0.1396,0.4093],[0.1396,0.4093],[0.1396,0.4093],[0.1395,0.4093],[0.1393,0.4093],[0.1391,0.4092],[0.1389,0.4092],[0.1385,0.4091],[0.1382,0.409],[0.1377,0.4089],[0.1372,0.4087],[0.1367,0.4086],[0.1361,0.4084],[0.1355,0.4083],[0.1348,0.4081],[0.1341,0.4079],[0.1333,0.4077],[0.1325,0.4075],[0.1317,0.4072],[0.1308,0.407],[0.1299,0.4068],[0.129,0.4065],[0.1281,0.4062],[0.1271,0.406],[0.1261,0.4057],[0.1251,0.4054],[0.1241,0.4051],[0.1231,0.4048],[0.1221,0.4045],[0.1211,0.4042],[0.1201,0.4039]],"head":[[0.4396,0.7763,-1],[0.4372,0.7714,-1],[0.4348,0.7665,-1],[0.4324,0.7616,-1],[0.4301,0.7566,-1],[0.4277,0.7516,-1],[0.4254,0.7467,0],[0.4231,0.7417,0],[0.4209,0.7416,0],[0.4189,0.7463,0],[0.4169,0.751,-1],[0.4432,0.7144,1],[0.4414,0.7097,1],[0.4398,0.7096,1],[0.4383,0.7142,1],[0.4633,0.6902,-1],[0.462,0.6857,2],[0.4608,0.6812,2],[0.4597,0.6812,2],[0.4588,0.6856,2],[0.4579,0.69,-1],[0.4818,0.6599,3],[0.4811,0.6557,3],[0.4805,0.6557,3],[0.48,0.6599,3],[0.5025,0.6407,-1],[0.5022,0.6366,4],[0.502,0.6325,4],[0.5018,0.6325,4],[0.5017,0.6366,4],[0.5016,0.6407,-1],[0.5228,0.6153,5],[0.5229,0.6113,5],[0.5231,0.6113,5],[0.5232,0.6152,5],[0.5428,0.5994,-1],[0.5431,0.5956,6],[0.5434,0.5918,6],[0.5438,0.5918,6],[0.5441,0.5955,6],[0.5445,0.5993,-1],[0.5624,0.5773,7],[0.5629,0.5736,7],[0.5634,0.5736,7],[0.5638,0.5772,7],[0.5799,0.5638,-1],[0.5804,0.5602,8],[0.5809,0.5566,8],[0.5813,0.5565,8],[0.5817,0.56,8],[0.5822,0.5634,-1],[0.5965,0.5441,9],[0.5969,0.5406,9],[0.5973,0.5405,9],[0.5976,0.5438,9],[0.6102,0.5323,-1],[0.6105,0.5289,10],[0.6109,0.5255,10],[0.6111,0.5254,10],[0.6113,0.5286,10],[0.6115,0.5317,-1],[0.6224,0.5146,11],[0.6226,0.5113,11],[0.6227,0.5112,11],[0.6228,0.5142,11],[0.6322,0.5044,-1],[0.6323,0.5012,12],[0.6323,0.4979,12],[0.6323,0.4978,12],[0.6322,0.5008,12],[0.6321,0.5037,-1],[0.6403,0.4885,13],[0.6403,0.4854,13],[0.6401,0.4853,13],[0.6399,0.4882,13],[0.647,0.4797,-1],[0.6469,0.4767,14],[0.6469,0.4737,14],[0.6467,0.4736,14],[0.6465,0.4764,14],[0.6462,0.4792,-1],[0.6527,0.4657,15],[0.6526,0.4629,15],[0.6524,0.4628,15],[0.6522,0.4656,15],[0.658,0.4583,-1],[0.658,0.4555,16],[0.658,0.4528,16],[0.6579,0.4528,16],[0.6578,0.4555,16],[0.6577,0.4582,-1],[0.6633,0.4461,17],[0.6634,0.4435,17],[0.6635,0.4435,17],[0.6635,0.4461,17],[0.6689,0.4399,-1],[0.6691,0.4374,18],[0.6694,0.4348,18],[0.6697,0.4349,18],[0.6699,0.4375,18],[0.6701,0.4402,-1],[0.6757,0.4293,19],[0.6763,0.4269,19],[0.6767,0.427,19],[0.6771,0.4296,19],[0.6826,0.4242,-1],[0.6833,0.4219,20],[0.684,0.4196,20],[0.6847,0.4197,20],[0.6853,0.4223,20],[0.6859,0.4249,-1],[0.6865,0.4275,-1],[0.6871,0.4301,-1],[0.6878,0.4327,-1],[0.6885,0.4353,-1],[0.6892,0.4379,-1],[0.6899,0.4393,-1],[0.6907,0.4395,-1],[0.6915,0.4397,-1],[0.6923,0.4398,-1]],"video":"assets/hero/stack_loop.mp4","poster":"assets/hero/stack_poster.jpg"}}}}</script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+  svg: { fontCache: "global" },
+  options: { ignoreHtmlClass: "tex2jax_ignore", processHtmlClass: "tex2jax_process", enableMenu: false }
+};
+</script>
+<script defer src="assets/vendor/mathjax/es5/tex-svg.js"></script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("otc-data").textContent);
+  const $ = (q, r = document) => r.querySelector(q);
+  const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const f1 = v => { const r = Math.round(v * 10) / 10; return (r < 0 ? "−" : "") + Math.abs(r).toFixed(1); };
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l7.6-4.8z" fill="currentColor"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.5h2.6v9H4.5zM8.9 3.5h2.6v9H8.9z" fill="currentColor"/></svg>';
+
+  /* ---------------- tabs with arrow-key focus ---------------- */
+  function rovingTabs(list, activate) {
+    list.addEventListener("keydown", e => {
+      const tabs = $$('[role="tab"]', list);
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n == null) return;
+      e.preventDefault();
+      activate((n + tabs.length) % tabs.length);
+    });
+  }
+  function selectTab(list, i, focus) {
+    $$('[role="tab"]', list).forEach((b, k) => {
+      b.setAttribute("aria-selected", String(k === i));
+      b.tabIndex = k === i ? 0 : -1;
+      if (k === i && focus) b.focus();
+    });
+  }
+
+  /* ---------------- navigation state ---------------- */
+  const nav = $(".nav");
+  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  const spyLinks = $$(".toc a, .nav-links a"), navLinks = $(".nav-links");
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      spyLinks.forEach(a => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)));
+      // On narrow screens the nav row scrolls, so it brings the current section's link into view.
+      const cur = navLinks.querySelector(`a[href="#${e.target.id}"]`);
+      if (cur && navLinks.scrollWidth > navLinks.clientWidth + 1) {
+        const r = cur.getBoundingClientRect(), n = navLinks.getBoundingClientRect();
+        navLinks.scrollBy({ left: r.left - n.left - (n.width - r.width) / 2, behavior: REDUCE ? "auto" : "smooth" });
+      }
+    });
+  }, { rootMargin: "-38% 0px -56% 0px" });
+  $$(".sec[id]").forEach(s => spy.observe(s));
+
+  /* ---------------- hero count player ---------------- */
+  const EX = D.examples;
+  const SAMPLES = [10, 34, 57, 81];
+  const METHODS = [{ name: "Base", sub: "Wan2.2-T2V-5B" }, { name: "NUMINA", sub: "reproduced" }, { name: "OTC", sub: "ours" }];
+  const NOUNS = { deer: ["deer", "deer"], chefs: ["chef", "chefs"], hikers: ["hiker", "hikers"], windmills: ["windmill", "windmills"] };
+  const noun = (key, n) => NOUNS[key][n === 1 ? 0 : 1];
+  const P = { ex: 0, frame: 10, shown: null, playing: false, visible: true, hover: false, loopOne: false };
+  const tabsEl = $("#ex-tabs"), viewersEl = $("#viewers"), readoutEl = $("#readout"), tcEl = $("#tc"), ppBtn = $("#pp");
+
+  const V = METHODS.map((m, r) => {
+    const fig = document.createElement("figure");
+    fig.className = "viewer" + (r === 2 ? " ours" : "");
+    fig.innerHTML =
+      '<div class="v-media"><img class="v-img" alt="" decoding="async"><img class="v-img" alt="" decoding="async">' +
+      '<svg class="v-boxes" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>' +
+      '<span class="v-tag"></span><span class="v-badge"><i aria-hidden="true"></i><span></span></span></div>' +
+      '<div class="scrub" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="81"></div>' +
+      `<figcaption class="v-cap"><span class="v-name">${m.name}<small>${m.sub}</small></span><span class="v-total"></span></figcaption>`;
+    viewersEl.appendChild(fig);
+    return { imgs: $$(".v-img", fig), front: 0, token: 0, boxes: $(".v-boxes", fig), tag: $(".v-tag", fig),
+             badge: $(".v-badge", fig), scrub: $(".scrub", fig), total: $(".v-total", fig), ph: null };
+  });
+
+  EX.forEach((ex, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = "ex-" + i;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "viewers");
+    b.innerHTML = `<b>${ex.target}</b>${noun(ex.key, ex.target)}`;
+    b.addEventListener("click", () => { P.loopOne = true; setExample(i); schedule(); });
+    tabsEl.appendChild(b);
+  });
+  rovingTabs(tabsEl, i => { P.loopOne = true; setExample(i, true); schedule(); });
+
+  function buildScrub(v, strip) {
+    v.scrub.innerHTML = "";
+    const svg = sv("svg", { viewBox: "0 0 810 24", preserveAspectRatio: "none", "aria-hidden": "true" }, v.scrub);
+    for (let i = 0; i < 81; i++) {
+      const on = strip[i] === "1";
+      sv("rect", on ? { x: i * 10 + 1, y: 9, width: 8, height: 13, rx: 1.5, class: "cell on" }
+                    : { x: i * 10 + 1, y: 14, width: 8, height: 3, rx: 1, class: "cell off" }, svg);
+    }
+    SAMPLES.forEach(f => sv("line", { x1: (f - 1) * 10 + 5, x2: (f - 1) * 10 + 5, y1: 0, y2: 5, class: "tick" }, svg));
+    v.ph = sv("line", { x1: 0, x2: 0, y1: 0, y2: 24, class: "ph" }, svg);
+  }
+
+  function status(ex, r, f) {
+    const row = ex.rows[r], on = row.strip[f - 1] === "1";
+    if (row.counts) { const c = row.counts[f - 1]; return { on, text: `${c} ${noun(ex.key, c)}`, long: `${c} ${noun(ex.key, c)} detected` }; }
+    return { on, text: on ? "matches" : "off", long: on ? "Count matches" : "Count off" };
+  }
+
+  function setExample(i, focus) {
+    P.ex = i; P.shown = null;
+    const ex = EX[i];
+    selectTab(tabsEl, i, focus);
+    viewersEl.setAttribute("aria-labelledby", "ex-" + i);
+    $("#ex-prompt").innerHTML = `“${ex.prompt}”<span class="target">Target · ${ex.target} ${noun(ex.key, ex.target)}</span>`;
+    V.forEach((v, r) => {
+      const row = ex.rows[r];
+      buildScrub(v, row.strip);
+      v.total.textContent = `${[...row.strip].filter(c => c === "1").length}/81 on count`;
+      v.scrub.setAttribute("aria-label", `${METHODS[r].name}, frame-by-frame count check`);
+      SAMPLES.forEach(f => { const im = new Image(); im.src = row.frames[f]; });
+    });
+    setFrame(10);
+  }
+
+  function setFrame(f) {
+    P.frame = f;
+    const ex = EX[P.ex], x = (f - 1) * 10 + 5;
+    V.forEach((v, r) => {
+      v.ph.setAttribute("x1", x); v.ph.setAttribute("x2", x);
+      v.scrub.setAttribute("aria-valuenow", f);
+      v.scrub.setAttribute("aria-valuetext", `Frame ${f}, ${status(ex, r, f).long}`);
+    });
+    tcEl.textContent = `Frame ${f} / 81`;
+    readoutEl.innerHTML = `<span class="ro-f">Frame ${f}</span>` + METHODS.map((m, r) => {
+      const s = status(ex, r, f);
+      return `<span class="rc${s.on ? "" : " off"}">${m.name} · ${s.text}</span>`;
+    }).join("");
+    const near = SAMPLES.reduce((a, b) => (Math.abs(b - f) < Math.abs(a - f) ? b : a));
+    if (near !== P.shown) showSample(near);
+  }
+
+  function showSample(s) {
+    P.shown = s;
+    const ex = EX[P.ex];
+    V.forEach((v, r) => {
+      const row = ex.rows[r], st = status(ex, r, s), token = ++v.token;
+      const back = v.imgs[1 - v.front], front = v.imgs[v.front];
+      const apply = () => {
+        if (token !== v.token) return;
+        back.style.opacity = 1; back.removeAttribute("aria-hidden");
+        front.style.opacity = 0; front.setAttribute("aria-hidden", "true");
+        v.front = 1 - v.front;
+        v.tag.textContent = `Frame ${s}`;
+        v.badge.classList.toggle("off", !st.on);
+        v.badge.firstElementChild.textContent = st.on ? "✓" : "✕";
+        v.badge.lastElementChild.textContent = st.long;
+        v.boxes.innerHTML = "";
+        ((row.boxes && row.boxes[s]) || []).forEach(([bx, by, bw, bh]) => {
+          sv("rect", { x: bx, y: by, width: bw, height: bh, class: "bx-shadow" }, v.boxes);
+          sv("rect", { x: bx, y: by, width: bw, height: bh, class: "bx" + (st.on ? "" : " off") }, v.boxes);
+        });
+      };
+      back.alt = `${METHODS[r].name}, frame ${s} of the ${ex.key} prompt`;
+      back.src = row.frames[s];
+      (back.decode ? back.decode() : Promise.resolve()).then(apply, apply);
+    });
+  }
+
+  let timer = 0, raf = 0;
+  const DWELL = 2600, GLIDE = 950;
+  const canPlay = () => P.playing && P.visible && !P.hover && !document.hidden;
+  function stopTimers() { clearTimeout(timer); cancelAnimationFrame(raf); }
+  function schedule(delay = DWELL) { stopTimers(); if (canPlay()) timer = setTimeout(advance, delay); }
+  function advance() {
+    if (!canPlay()) return;
+    const next = SAMPLES.find(s => s > P.frame);
+    if (next) glide(P.frame, next);
+    else if (P.loopOne) { setFrame(10); schedule(); }
+    else { setExample((P.ex + 1) % EX.length); schedule(); }
+  }
+  function glide(from, to) {
+    const t0 = performance.now();
+    const step = now => {
+      if (!canPlay()) return;
+      const p = Math.min(1, (now - t0) / GLIDE);
+      const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      setFrame(Math.round(from + (to - from) * e));
+      if (p < 1) raf = requestAnimationFrame(step); else schedule();
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function setPlaying(on) {
+    P.playing = on;
+    ppBtn.innerHTML = on ? PAUSE : PLAY;
+    ppBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+    if (on) schedule(700); else stopTimers();
+  }
+  ppBtn.addEventListener("click", () => setPlaying(!P.playing));
+
+  V.forEach(v => {
+    const pick = e => {
+      const r = v.scrub.getBoundingClientRect();
+      return clamp(Math.floor((e.clientX - r.left) / r.width * 81), 0, 80) + 1;
+    };
+    v.scrub.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { P.hover = true; stopTimers(); } });
+    v.scrub.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { P.hover = false; schedule(1400); } });
+    v.scrub.addEventListener("pointermove", e => {
+      if (e.pointerType === "mouse" || v.scrub.hasPointerCapture(e.pointerId)) setFrame(pick(e));
+    });
+    v.scrub.addEventListener("pointerdown", e => {
+      v.scrub.setPointerCapture(e.pointerId);
+      if (e.pointerType !== "mouse") setPlaying(false);
+      setFrame(pick(e));
+    });
+    v.scrub.addEventListener("keydown", e => {
+      const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+      const f = d != null ? clamp(P.frame + d, 1, 81) : e.key === "Home" ? 1 : e.key === "End" ? 81 : null;
+      if (f == null) return;
+      e.preventDefault();
+      setPlaying(false);
+      setFrame(f);
+    });
+  });
+
+  new IntersectionObserver(([e]) => {
+    P.visible = e.isIntersecting;
+    if (P.visible) schedule(900); else stopTimers();
+  }, { threshold: 0.2 }).observe($(".hero"));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopTimers(); else schedule(900); });
+
+  setExample(0);
+  setPlaying(!REDUCE);
+
+  /* ---------------- motivation chart ---------------- */
+  const DIL = D.dilemma;
+  const sigma = t => { const x = 1 - t / 50; return 5 * x / (1 + 4 * x); };
+  $("#dilemma-table").innerHTML =
+    "<thead><tr><th>Step t</th><th>σt</th><th>Readout (%)</th><th>95% CI</th><th>Net effect (pp)</th><th>95% CI</th><th>Intended (%)</th></tr></thead><tbody>" +
+    DIL.map(d => `<tr><td>${d.t}</td><td>${sigma(d.t).toFixed(2)}</td><td>${f1(d.readout)}</td><td>${f1(d.readout_ci[0])} to ${f1(d.readout_ci[1])}</td><td>${f1(d.net)}</td><td>${f1(d.net_ci[0])} to ${f1(d.net_ci[1])}</td><td>${f1(d.intended)}</td></tr>`).join("") +
+    "</tbody>";
+
+  let dilT = null;
+  function drawDilemma() {
+    const host = $("#dilemma");
+    const W = Math.floor(host.clientWidth);
+    if (!W) return;
+    const narrow = W < 560;
+    const L = narrow ? 40 : 52, R = 14, top0 = 30, title = 26, hA = narrow ? 136 : 170, hB = narrow ? 136 : 170, gap = 34;
+    const topA = top0 + title, topB = topA + hA + gap + title, H = topB + hB + 44;
+    host.innerHTML = "";
+    const svg = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    const x = t => L + (t + 2.5) / 50 * (W - L - R);
+    const yA = v => topA + hA - v / 40 * hA;
+    const yB = v => topB + hB - (v + 5) / 20 * hB;
+    [[topA, hA], [topB, hB]].forEach(([y0, h]) => sv("rect", { class: "early", x: x(-2.5), y: y0, width: x(7.5) - x(-2.5), height: h }, svg));
+    if (x(7.5) - x(-2.5) > 104) {
+      sv("text", { class: "early-label", x: x(-2.5) + 8, y: topA + 16 }, svg).textContent = "low agreement";
+      sv("text", { class: "early-label", x: x(-2.5) + 8, y: topB + hB - 10 }, svg).textContent = "edits still work";
+    }
+    sv("text", { class: "ax-title", x: L, y: topA - 12 }, svg).textContent = "Count readout agreement (%)";
+    sv("text", { class: "ax-title", x: L, y: topB - 12 }, svg).textContent = "Net edit effect (pp)";
+    [0, 10, 20, 30, 40].forEach(v => {
+      sv("line", { class: v === 0 ? "base-line" : "grid", x1: L, x2: W - R, y1: yA(v), y2: yA(v) }, svg);
+      sv("text", { class: "ax", x: L - 10, y: yA(v) + 4, "text-anchor": "end" }, svg).textContent = v;
+    });
+    [-5, 0, 5, 10, 15].forEach(v => {
+      sv("line", { class: v === 0 ? "base-line" : "grid", x1: L, x2: W - R, y1: yB(v), y2: yB(v) }, svg);
+      sv("text", { class: "ax", x: L - 10, y: yB(v) + 4, "text-anchor": "end" }, svg).textContent = v < 0 ? "−" + -v : v;
+    });
+    for (let t = 0; t <= 45; t += 5) {
+      if (narrow && t % 10) continue;
+      sv("text", { class: "ax", x: x(t), y: topB + hB + 20, "text-anchor": "middle" }, svg).textContent = t;
+    }
+    sv("text", { class: "ax", x: (L + W - R) / 2, y: topB + hB + 40, "text-anchor": "middle" }, svg).textContent = "denoising step t (of 50)";
+    [0, 10, 20, 30, 40].forEach(t => { sv("text", { class: "ax", x: x(t), y: top0 - 10, "text-anchor": "middle" }, svg).textContent = sigma(t).toFixed(2); });
+    sv("text", { class: "ax", x: L - 10, y: top0 - 10, "text-anchor": "end" }, svg).textContent = "σt";
+    const poly = pts => pts.map(p => p.join(",")).join(" ");
+    sv("polygon", { class: "band f-blue", points: poly([...DIL.map(d => [x(d.t), yA(d.readout_ci[1])]), ...DIL.slice().reverse().map(d => [x(d.t), yA(d.readout_ci[0])])]) }, svg);
+    sv("polygon", { class: "band f-teal", points: poly([...DIL.map(d => [x(d.t), yB(d.net_ci[1])]), ...DIL.slice().reverse().map(d => [x(d.t), yB(d.net_ci[0])])]) }, svg);
+    sv("polyline", { class: "dash s-ref", points: poly(DIL.map(d => [x(d.t), yB(d.intended)])) }, svg);
+    sv("polyline", { class: "line s-blue", points: poly(DIL.map(d => [x(d.t), yA(d.readout)])) }, svg);
+    sv("polyline", { class: "line s-teal", points: poly(DIL.map(d => [x(d.t), yB(d.net)])) }, svg);
+    const mA = DIL.map(d => sv("circle", { class: "mk f-blue", cx: x(d.t), cy: yA(d.readout), r: 4.5 }, svg));
+    const mB = DIL.map(d => sv("circle", { class: "mk f-teal", cx: x(d.t), cy: yB(d.net), r: 4.5 }, svg));
+    const pk = DIL.find(d => d.t === 10), e0 = DIL[0], g20 = DIL.find(d => d.t === 20);
+    sv("text", { class: "anno", x: x(10), y: yA(pk.readout) - 13, "text-anchor": "middle" }, svg).textContent = `peak ${f1(pk.readout)}% at t = 10`;
+    sv("text", { class: "anno", x: x(0) + 10, y: yB(e0.net) - 12 }, svg).textContent = `${f1(e0.net)} pp at t = 0`;
+    if (!narrow) sv("text", { class: "early-label", x: x(20), y: yB(g20.intended) - 10, "text-anchor": "middle" }, svg).textContent = "intended rate (%)";
+    const cross = sv("line", { class: "cross", y1: topA, y2: topB + hB, visibility: "hidden" }, svg);
+    const tip = document.createElement("div");
+    tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+    const overlay = sv("rect", { x: L, y: topA, width: W - L - R, height: topB + hB - topA, fill: "transparent" }, svg);
+    const show = t => {
+      dilT = t;
+      const all = mA.concat(mB);
+      if (t == null) { cross.setAttribute("visibility", "hidden"); tip.hidden = true; all.forEach(m => m.setAttribute("r", 4.5)); return; }
+      const k = t / 5, d = DIL[k], cx = x(t);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+      mA.forEach((m, j) => m.setAttribute("r", j === k ? 6.5 : 4.5));
+      mB.forEach((m, j) => m.setAttribute("r", j === k ? 6.5 : 4.5));
+      tip.innerHTML =
+        `<div class="tip-h">t = ${t}<span>σ = ${sigma(t).toFixed(2)}</span></div>` +
+        `<div class="tip-r"><i class="sw dot blue"></i>Readout agreement<b>${f1(d.readout)}%</b><small>95% CI ${f1(d.readout_ci[0])} to ${f1(d.readout_ci[1])}</small></div>` +
+        `<div class="tip-r"><i class="sw dot" style="background:var(--teal)"></i>Net edit effect<b>${f1(d.net)} pp</b><small>95% CI ${f1(d.net_ci[0])} to ${f1(d.net_ci[1])}</small></div>` +
+        `<div class="tip-r"><i class="sw dash"></i>Intended rate<b>${f1(d.intended)}%</b></div>`;
+      tip.hidden = false;
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, cx + 16 + tw > W ? cx - 16 - tw : cx + 16) + "px";
+      tip.style.top = (topA + 6) + "px";
+    };
+    const pickT = e => {
+      const r = svg.getBoundingClientRect();
+      show(clamp(Math.round(((e.clientX - r.left - L) / (W - L - R) * 50 - 2.5) / 5) * 5, 0, 45));
+    };
+    overlay.addEventListener("pointermove", pickT);
+    overlay.addEventListener("pointerdown", pickT);
+    overlay.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") show(null); });
+    host.onkeydown = e => {
+      const dir = { ArrowLeft: -5, ArrowRight: 5 }[e.key];
+      if (dir == null) return;
+      e.preventDefault();
+      show(clamp((dilT == null ? -5 : dilT) + dir, 0, 45));
+    };
+    host.onblur = () => show(null);
+    if (dilT != null) show(dilT);
+  }
+
+  /* ---------------- results chart ---------------- */
+  const RES = [
+    { name: "Wan2.1-T2V-1.3B", sub: "832×480", acc: [41.1, 42.2, 45.7], tc: [85.3, 83.7, 90.8], gain: { acc: 4.6, tc: 5.5 } },
+    { name: "Wan2.2-T2V-5B", sub: "1280×704", acc: [45.2, 45.9, 51.9], tc: [86.4, 86.4, 89.0], gain: { acc: 6.7, tc: 2.6 } },
+    { name: "Wan2.1-T2V-14B", sub: "1280×720", acc: [54.3, 58.6, 63.7], tc: [84.3, 88.3, 90.9], gain: { acc: 9.4, tc: 6.6 } },
+    { name: "MiniMax H3", sub: "12-step distilled", acc: [26.7, 39.4, 41.9], tc: [63.8, 72.8, 75.6], gain: { acc: 15.2, tc: 11.9 } }
+  ];
+  const RM = ["Base", "NUMINA", "OTC (ours)"];
+  const METRIC = {
+    acc: { title: "Counting accuracy on CountBench (%)", label: "Counting accuracy", dom: [20, 70], ticks: [20, 30, 40, 50, 60, 70] },
+    tc: { title: "Temporal count consistency on CountBench (%)", label: "Temporal consistency", dom: [60, 95], ticks: [60, 65, 70, 75, 80, 85, 90, 95], narrow: [60, 70, 80, 90] }
+  };
+  let metric = "acc";
+  function drawResults() {
+    const host = $("#results-chart");
+    const W = Math.floor(host.clientWidth);
+    if (!W) return;
+    const M = METRIC[metric], narrow = W < 600;
+    const L = narrow ? 8 : 190, R = 60, rowH = narrow ? 76 : 64, top = 6, H = top + RES.length * rowH + 34;
+    host.innerHTML = "";
+    const svg = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    const x = v => L + (v - M.dom[0]) / (M.dom[1] - M.dom[0]) * (W - L - R);
+    (narrow && M.narrow ? M.narrow : M.ticks).forEach(v => {
+      sv("line", { class: "grid", x1: x(v), x2: x(v), y1: top, y2: top + RES.length * rowH }, svg);
+      sv("text", { class: "ax", x: x(v), y: top + RES.length * rowH + 22, "text-anchor": "middle" }, svg).textContent = v;
+    });
+    const tip = document.createElement("div");
+    tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+    RES.forEach((b, i) => {
+      const y0 = top + i * rowH, cy = narrow ? y0 + 52 : y0 + rowH / 2;
+      if (narrow) {
+        const t = sv("text", { class: "row-name", x: L, y: y0 + 22 }, svg);
+        t.textContent = b.name + "  ";
+        sv("tspan", { class: "row-sub" }, t).textContent = b.sub;
+      } else {
+        sv("text", { class: "row-name", x: 0, y: cy - 2 }, svg).textContent = b.name;
+        sv("text", { class: "row-sub", x: 0, y: cy + 15 }, svg).textContent = b.sub;
+      }
+      const v = b[metric];
+      sv("line", { class: "gainbar", x1: x(v[0]), x2: x(v[2]), y1: cy, y2: cy }, svg);
+      sv("circle", { class: "mk f-blue", cx: x(v[1]), cy, r: 5.5 }, svg);
+      sv("circle", { class: "ring", cx: x(v[0]), cy, r: 6.5 }, svg);
+      sv("circle", { class: "mk f-acc", cx: x(v[2]), cy, r: 7 }, svg);
+      sv("text", { class: "gain", x: x(v[2]) + 14, y: cy + 4 }, svg).textContent = "+" + b.gain[metric].toFixed(1);
+      [0, 1, 2].forEach(m => {
+        const hit = sv("circle", { class: "hit", cx: x(v[m]), cy, r: 13, tabindex: "0", role: "img", "aria-label": `${RM[m]} on ${b.name}, ${M.label} ${v[m].toFixed(1)}%` }, svg);
+        const on = () => {
+          const delta = m === 2 ? `+${b.gain[metric].toFixed(1)} over Base` : m === 1 ? `${v[1] >= v[0] ? "+" : "−"}${Math.abs(v[1] - v[0]).toFixed(1)} over Base` : "";
+          tip.innerHTML = `<div class="tip-h">${RM[m]}<span>${b.name}</span></div><div class="tip-r"><i class="sw ${["ring", "dot blue", "dot acc"][m]}"></i>${M.label}<b>${v[m].toFixed(1)}%</b>${delta ? `<small>${delta}</small>` : ""}</div>`;
+          tip.hidden = false;
+          tip.style.left = clamp(x(v[m]) - tip.offsetWidth / 2, 0, W - tip.offsetWidth) + "px";
+          tip.style.top = (cy + 18) + "px";
+        };
+        hit.addEventListener("pointerenter", on);
+        hit.addEventListener("focus", on);
+        // a touch leaves the tooltip open until the next tap
+        hit.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") tip.hidden = true; });
+        hit.addEventListener("blur", () => { tip.hidden = true; });
+      });
+    });
+    svg.addEventListener("pointerdown", e => { if (!e.target.classList.contains("hit")) tip.hidden = true; });
+  }
+  $$("#res-seg button").forEach(b => b.addEventListener("click", () => {
+    metric = b.dataset.metric;
+    $$("#res-seg button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+    $("#res-title").textContent = METRIC[metric].title;
+    drawResults();
+  }));
+
+  /* ---------------- result tables ---------------- */
+  const tblTabs = $("#tbl-tabs");
+  const showTable = (i, focus) => {
+    selectTab(tblTabs, i, focus);
+    $$('[role="tab"]', tblTabs).forEach((b, k) => { document.getElementById(b.getAttribute("aria-controls")).hidden = k !== i; });
+  };
+  $$('[role="tab"]', tblTabs).forEach((b, i) => b.addEventListener("click", () => showTable(i)));
+  rovingTabs(tblTabs, i => showTable(i, true));
+
+  /* ---------------- method figure views ---------------- */
+  const MV = [
+    { label: "Overview", src: "assets/fig3_overview.webp", w: 2700, h: 1500,
+      cap: "The full method figure from the paper. Observe selects a draft anchor latent and extracts its instances, Think edits and recounts them, and Carry generates the video with Carry-CFG. Select the figure to open it at full size." },
+    { label: "Pipeline", ...D.method.panel_a,
+      cap: "(a) The pipeline. Prompt, target counts and four anchor noises feed anchor generation with the Think loop. The numerical anchor then conditions video generation with Carry-CFG on frozen Wan weights." },
+    { label: "Anchor generation", ...D.method.panel_b,
+      cap: "(b) Instance masks combine self-attention clusters with noun cross-attention. Think diagnoses fused, extra, partial, missing and cloned instances, applies one atomic edit per step, and keeps an edit only when the score drops." },
+    { label: "Carry-CFG", ...D.method.panel_c,
+      cap: "(c) Carry-CFG contrasts predictions conditioned on clean and re-noised anchors. Attention-derived correspondence gives instance tokens stronger guidance, and regional suppression discourages extra instances." }
+  ];
+  const mxTabs = $("#mx-tabs"), mxImg = $("#mx-img"), mxCap = $("#mx-cap");
+  MV.forEach((m, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "mx-" + i; b.textContent = m.label;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "mx-panel");
+    b.addEventListener("click", () => showView(i));
+    mxTabs.appendChild(b);
+  });
+  rovingTabs(mxTabs, i => showView(i, true));
+  function showView(i, focus) {
+    const m = MV[i];
+    selectTab(mxTabs, i, focus);
+    $("#mx-panel").setAttribute("aria-labelledby", "mx-" + i);
+    mxImg.src = m.src; mxImg.width = m.w; mxImg.height = m.h;
+    mxImg.alt = `${m.label} view of the OTC method figure.`;
+    mxCap.textContent = m.cap;
+  }
+  showView(0);
+  const lb = $("#lightbox"), lbImg = $("#lb-img");
+  const closeLb = () => { lb.hidden = true; $("#zoom-open").focus(); };
+  $("#zoom-open").addEventListener("click", () => { lbImg.src = mxImg.src; lbImg.alt = mxImg.alt; lb.hidden = false; $("#zoom-close").focus(); });
+  $("#zoom-close").addEventListener("click", closeLb);
+  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !lb.hidden) closeLb(); });
+
+  /* ---------------- gallery ---------------- */
+  const SB = D.sailboats, OURS = SB.models.length - 1;
+  const G = { comp: 0, col: 4, timer: 0 };
+  const gPick = $("#g-pick"), gRange = $("#g-range"), gOut = $("#g-out"), gPlay = $("#g-play"), gMatrix = $("#g-matrix");
+  const boxSpans = f => f.boxes.map(b => `<span class="box" style="left:${(b[0] * 100).toFixed(2)}%;top:${(b[1] * 100).toFixed(2)}%;width:${(b[2] * 100).toFixed(2)}%;height:${(b[3] * 100).toFixed(2)}%"></span>`).join("");
+  SB.models.slice(0, OURS).forEach((m, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = "gp-" + i; b.textContent = m.name;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "g-panel");
+    b.addEventListener("click", () => { G.comp = i; renderGallery(); });
+    gPick.appendChild(b);
+  });
+  rovingTabs(gPick, i => { G.comp = i; renderGallery(true); });
+  gMatrix.innerHTML = "<span></span>" + SB.models[0].frames.map((f, c) => `<span class="mh" data-col="${c}">${f.frame}</span>`).join("") +
+    SB.models.map((m, r) => `<span class="mn${r === OURS ? " ours" : ""}" data-row="${r}">${m.name}</span>` +
+      m.frames.map((f, c) => `<button type="button" class="thumb" data-row="${r}" data-col="${c}" aria-label="${m.name}, frame ${f.frame}"><img src="${f.thumb}" width="256" height="144" alt="" loading="lazy" decoding="async">${boxSpans(f)}</button>`).join("")).join("");
+  // Muse Video is shown from its last 81 frames (source frames 160-240).
+  const MUSE = SB.models.findIndex(m => m.slug === "muse");
+  function fillPane(pane, r, c) {
+    const m = SB.models[r], f = m.frames[c], img = $("img", pane);
+    img.src = f.src;
+    img.alt = `${m.name}, frame ${f.frame}`;
+    $(".boxes", pane).innerHTML = boxSpans(f);
+    $(".ab-name", pane).textContent = m.name;
+    $(".ab-note", pane).textContent = r === MUSE ? `Frame ${f.frame} · source ${159 + f.frame}` : `Frame ${f.frame}`;
+  }
+  function renderGallery(focus) {
+    selectTab(gPick, G.comp, focus);
+    $("#g-panel").setAttribute("aria-labelledby", "gp-" + G.comp);
+    fillPane($("#ab-left"), G.comp, G.col);
+    fillPane($("#ab-right"), OURS, G.col);
+    gRange.value = G.col;
+    gOut.textContent = "Frame " + SB.models[0].frames[G.col].frame;
+    $$(".thumb", gMatrix).forEach(t => {
+      const r = +t.dataset.row, c = +t.dataset.col;
+      t.classList.toggle("col", c === G.col);
+      t.classList.toggle("sel", c === G.col && (r === G.comp || r === OURS));
+    });
+    $$(".mh", gMatrix).forEach(h => h.classList.toggle("on", +h.dataset.col === G.col));
+    $$(".mn", gMatrix).forEach(n => n.classList.toggle("on", +n.dataset.row === G.comp));
+  }
+  const gStop = () => { clearInterval(G.timer); G.timer = 0; gPlay.innerHTML = PLAY; gPlay.setAttribute("aria-label", "Play"); };
+  gPlay.addEventListener("click", () => {
+    if (G.timer) { gStop(); return; }
+    if (G.col >= 8) G.col = 0;
+    renderGallery();
+    gPlay.innerHTML = PAUSE; gPlay.setAttribute("aria-label", "Pause");
+    G.timer = setInterval(() => { if (G.col >= 8) { gStop(); return; } G.col += 1; renderGallery(); }, 800);
+  });
+  gRange.addEventListener("input", () => { gStop(); G.col = +gRange.value; renderGallery(); });
+  gMatrix.addEventListener("click", e => {
+    const t = e.target.closest(".thumb");
+    if (!t) return;
+    gStop();
+    const r = +t.dataset.row;
+    if (r !== OURS) G.comp = r;
+    G.col = +t.dataset.col;
+    renderGallery();
+  });
+  gStop();
+  renderGallery();
+
+  /* ---------------- Wan2.1 videos ---------------- */
+  // Use the K/V variant clip as the clock for all three videos.
+  const VD = D.videos;
+  const VM = ["Base", "NUMINA", "K/V variant (ours)"];
+  const vPick = $("#v-pick"), vPanel = $("#v-panel"), vPlay = $("#v-play"), vRange = $("#v-range"), vOut = $("#v-out"), vRate = $("#v-rate");
+  const vFigs = $$(".viewer", vPanel), vEls = vFigs.map(f => $("video", f)), vMaster = vEls[2];
+  const VS = { i: 0, want: false, vis: false, near: false, rate: 1, raf: 0 };
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  VD.cases.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.id = "vp-" + i;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "v-panel");
+    b.setAttribute("aria-label", c.targets.map(([n, w]) => `${n} ${w}`).join(" and "));
+    b.innerHTML = c.targets.map(([n, w]) => `<b>${n}</b>${w}`).join('<span aria-hidden="true">·</span>');
+    b.addEventListener("click", () => vLoad(i));
+    vPick.appendChild(b);
+  });
+  rovingTabs(vPick, i => vLoad(i, true));
+
+  const vFrameAt = t => clamp(Math.floor(t * VD.fps + 1e-3) + 1, 1, VD.frames);
+  const vReady = () => vEls.every(v => v.readyState >= 3);
+  function vShow(f) { vRange.value = f; vOut.textContent = `Frame ${f} / ${VD.frames}`; }
+  function vAttach() {
+    VS.near = true;
+    vEls.forEach(v => {
+      if (v.getAttribute("src") === v.dataset.src) return;
+      v.src = v.dataset.src; v.preload = "auto"; v.defaultPlaybackRate = VS.rate; v.load();
+    });
+  }
+  function vLoad(i, focus) {
+    const c = VD.cases[i];
+    VS.i = i;
+    vHalt();
+    selectTab(vPick, i, focus);
+    vPanel.setAttribute("aria-labelledby", "vp-" + i);
+    const re = new RegExp("(" + c.emphasis.map(reEsc).join("|") + ")");
+    $("#v-prompt").innerHTML = "“" + c.prompt.split(re).map((s, k) => (k % 2 ? `<span class="cnt">${s}</span>` : s)).join("") + "”";
+    vFigs.forEach((f, r) => {
+      const row = c.rows[r], v = vEls[r];
+      v.poster = row.poster;
+      v.dataset.src = row.src;
+      v.setAttribute("aria-label", `${VM[r]}, ${c.prompt}`);
+      const link = $(".clip-link", f);
+      link.href = row.src;
+      link.setAttribute("aria-label", `Open ${VM[r]} video: ${c.prompt}`);
+      $(".v-total", f).innerHTML = `<b>${row.correct}</b>/${VD.frames} on count`;
+    });
+    if (VS.near) vAttach();
+    vShow(1);
+    if (VS.want && VS.vis) vStart();
+  }
+  function vStart() {
+    vAttach();
+    if (!vReady()) { vEls.forEach(v => v.addEventListener("canplay", vRetry, { once: true })); return; }
+    const t = vMaster.currentTime;
+    vEls.forEach(v => {
+      if (v !== vMaster && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t;
+      v.playbackRate = VS.rate;
+      const p = v.play();
+      if (p) p.catch(() => {});
+    });
+    cancelAnimationFrame(VS.raf);
+    VS.raf = requestAnimationFrame(vTick);
+  }
+  function vRetry() { if (VS.want && VS.vis && vReady()) vStart(); }
+  function vHalt() { cancelAnimationFrame(VS.raf); vEls.forEach(v => v.pause()); }
+  function vTick() {
+    const t = vMaster.currentTime;
+    vEls.forEach(v => { if (v !== vMaster && !v.seeking && Math.abs(v.currentTime - t) > 1.5 / VD.fps) v.currentTime = t; });
+    vShow(vFrameAt(t));
+    if (!vMaster.paused && !vMaster.ended) VS.raf = requestAnimationFrame(vTick);
+  }
+  vMaster.addEventListener("ended", () => {
+    vEls.forEach(v => { v.pause(); v.currentTime = 0; });
+    vShow(1);
+    if (VS.want && VS.vis) vStart();
+  });
+  function vSetPlaying(on) {
+    VS.want = on;
+    vPlay.innerHTML = on ? PAUSE : PLAY;
+    vPlay.setAttribute("aria-label", on ? "Pause" : "Play");
+    if (on && VS.vis) vStart(); else vHalt();
+  }
+  vPlay.addEventListener("click", () => vSetPlaying(!VS.want));
+  vRange.addEventListener("input", () => {
+    vSetPlaying(false);
+    vAttach();
+    const f = +vRange.value;
+    vEls.forEach(v => { v.currentTime = (f - 0.5) / VD.fps; });
+    vShow(f);
+  });
+  vRate.addEventListener("click", () => {
+    VS.rate = VS.rate === 1 ? 0.5 : 1;
+    vRate.setAttribute("aria-pressed", String(VS.rate !== 1));
+    vEls.forEach(v => { v.defaultPlaybackRate = VS.rate; v.playbackRate = VS.rate; });
+  });
+  const vFig = $("#vplayer");
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) vAttach(); }, { rootMargin: "600px 0px" }).observe(vFig);
+  new IntersectionObserver(([e]) => {
+    VS.vis = e.isIntersecting;
+    if (VS.vis && VS.want) vStart(); else vHalt();
+  }, { threshold: 0.2 }).observe(vFig);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) vHalt(); else if (VS.vis && VS.want) vStart(); });
+  vLoad(0);
+  vSetPlaying(!REDUCE);
+
+  /* ---------------- BibTeX ---------------- */
+  $("#copy-bib").addEventListener("click", () => {
+    const btn = $("#copy-bib"), text = $("#bib").textContent;
+    const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = "Copy"; }, 1600); };
+    const select = () => {
+      const range = document.createRange();
+      range.selectNodeContents($("#bib"));
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(range);
+      done("Selected");
+    };
+    try { navigator.clipboard.writeText(text).then(() => done("Copied"), select); } catch (err) { select(); }
+  });
+
+  /* ---------------- layout ---------------- */
+  const redraw = () => { drawDilemma(); drawResults(); };
+  redraw();
+  let rq = 0;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(redraw); });
+  ro.observe($("#dilemma"));
+  ro.observe($("#results-chart"));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+
+  // Rows that scroll sideways on narrow screens fade at the edge that hides more of them.
+  $$(".nav-links, .chips, .pl-steps, .g-matrix-wrap, .bib pre").forEach(el => {
+    const edges = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle("fade-l", max > 1 && el.scrollLeft > 1);
+      el.classList.toggle("fade-r", max > 1 && el.scrollLeft < max - 1);
+    };
+    el.addEventListener("scroll", edges, { passive: true });
+    new ResizeObserver(edges).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(edges);
+  });
+})();
+</script>
+<script>
+/* Hero stage: the Blender render loops while it is on screen. Its labels follow the render frame by frame from the
+   positions Blender exported, and the glow behind it takes the lit frame's colour. */
+(() => {
+  const stage = document.getElementById("stage");
+  if (!stage) return;
+  const view = stage.querySelector(".stage-view"), vid = stage.querySelector(".stage-video");
+  const S = JSON.parse(document.getElementById("otc-data").textContent).videos.hero, R = S.render;
+  const labelA = document.getElementById("stage-anchor"), labelN = document.getElementById("stage-now");
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+  let lit = -2, seen = false;
+  // The video covers the view, so render coordinates go through the same crop.
+  function place(el, x, y, shift) {
+    const cw = view.clientWidth, ch = view.clientHeight, [vw, vh] = R.size, s = Math.max(cw / vw, ch / vh);
+    el.style.transform = `translate(${((cw - vw * s) / 2 + x * vw * s).toFixed(1)}px, ${((ch - vh * s) / 2 + y * vh * s).toFixed(1)}px) ${shift}`;
+  }
+  function sync(time) {
+    const f = Math.floor(time * R.fps + 1e-3) % R.length;
+    place(labelA, R.anchor[f][0], R.anchor[f][1], "translate(0, calc(-100% - 8px))");
+    const [x, y, i] = R.head[f];
+    labelN.hidden = i <= 0;
+    if (i > 0) place(labelN, x, y, "translate(-100%, 8px)");
+    if (i >= 0 && i !== lit) {
+      lit = i;
+      labelN.textContent = `Frame ${S.frames[i]} / 81`;
+      view.style.setProperty("--glow", rgba(S.colors[i], 0.24));
+    }
+  }
+  const toggle = document.getElementById("stage-toggle");
+  toggle.hidden = false;
+  let requested = !REDUCE;
+  function run() {
+    if (seen && requested && !document.hidden) vid.play().catch(() => {});
+    else vid.pause();
+  }
+  toggle.addEventListener("click", () => {
+    requested = vid.paused;
+    run();
+  });
+  vid.addEventListener("playing", () => { toggle.textContent = "Pause animation"; });
+  vid.addEventListener("pause", () => { toggle.textContent = "Play animation"; });
+  if (vid.requestVideoFrameCallback) {
+    function frame(now, meta) { sync(meta.mediaTime); vid.requestVideoFrameCallback(frame); }
+    vid.requestVideoFrameCallback(frame);
+  } else {
+    vid.addEventListener("timeupdate", () => sync(vid.currentTime));
+  }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(view);
+  document.addEventListener("visibilitychange", run);
+  new ResizeObserver(() => sync(vid.currentTime)).observe(view);
+  sync(0);
+  stage.classList.add("live");
+})();
+</script>
+<script type="module">
+/* Pipeline animation: a schematic of Observe, Think and Carry on 20 x 12 token grids for the kayaks prompt, ending on
+   frames from the K/V variant. Every pose is a pure function of the time t, so the stage buttons can jump anywhere and reduced
+   motion gets a still. Token layouts, counts and edits are illustrative. */
+import * as THREE from "./assets/vendor/three/build/three.module.min.js";
+
+const COLS = 20, ROWS = 12, CELL = 0.18, TOK = 0.15, GW = COLS * CELL, GH = ROWS * CELL, PH = GW * 480 / 832;
+const TOTAL = 18.5;
+const STAGES = [[0, 6.6, 6.4], [6.6, 11.4, 11.2], [11.4, 15, 14.8], [15, TOTAL, 17.2]];  // start, end, still
+const CAPTIONS = [
+  [0, "<b>Observe.</b> Four candidate anchor noises are denoised to step 20 of 50, and attention gives each a rough count."],
+  [2.6, "<b>Observe.</b> The candidate whose count sits closest to the prompt is kept. Here it finds 3 of the 4 kayaks."],
+  [4.4, "<b>Observe.</b> The finished draft is probed once at σ = 0.5. Self-attention clusters matched to the noun give each instance a mask."],
+  [6.6, "<b>Think.</b> The count is off by one. A kayak grown from noise fuses with its neighbour, the recount stays at 3, and the edit is rolled back."],
+  [9.0, "<b>Think.</b> A confident kayak is copied with perspective-consistent placement. The recount reaches 4, so the edit is kept."],
+  [11.4, "<b>Carry.</b> The verified anchor stays fixed in the first-frame slot while the later frames are denoised. Carry-CFG strengthens the tokens that attention links to its instances and suppresses the noun on background tokens."],
+  [15, "<b>Video example.</b> In the Wan2.1-T2V-1.3B K/V variant clip, the detector counts four kayaks in 80 of 81 frames."]
+];
+const CHOSEN = 1, COUNTS = [6, 3, 2, 7], LATER = [17, 33, 49, 65, 81];
+// Anchor instances in grid cells (centre x, centre y, radius x, radius y). Think adds the last one by copying the third.
+const ANCHOR = [[2.8, 1.9, 2.3, 0.9], [9.4, 7.4, 2.7, 1.2], [12.4, 4.3, 1.7, 0.85], [17.0, 2.6, 1.25, 0.62]];
+const GROWN = [14.3, 4.7, 1.25, 0.75];  // the rejected edit, overlapping the third instance
+const DRIFT = [[0.55, 0.05], [0.45, 0.15], [0.4, 0.02], [0.3, 0.02]];  // cells per later frame
+const C = s => new THREE.Color(s);
+const BASE = C("#273040"), BASE2 = C("#394456"), DIM = C("#0e131c"), SPECK = C("#c9d3e0"), PALE = C("#cfe0f5"), BAD = C("#ef7a6e");
+const INST = ["#9085e9", "#199e70", "#c98500", "#d55181"].map(C);
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l7.6-4.8z" fill="currentColor"/></svg>';
+const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.5h2.6v9H4.5zM8.9 3.5h2.6v9H8.9z" fill="currentColor"/></svg>';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const span = (t, a, b) => { const x = seg(t, a, b); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const lerp = (a, b, x) => a + (b - a) * x;
+const rng = seed => { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
+const cell = (cx, cy, z = 0) => new THREE.Vector3(cx * CELL - GW / 2, GH / 2 - cy * CELL, z);
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), SC = new THREE.Vector3(), COL = new THREE.Color();
+
+function scatter(n, seed) {
+  const r = rng(seed), out = [];
+  for (let i = 0; out.length < n && i < 600; i++) {
+    const c = [1.8 + r() * (COLS - 3.6), 1.4 + r() * (ROWS - 2.8), 1.1 + r() * 1.0, 0.6 + r() * 0.4];
+    if (out.every(o => Math.hypot((o[0] - c[0]) / 2.4, (o[1] - c[1]) / 1.5) > 1.5)) out.push(c);
+  }
+  return out;
+}
+
+class Grid {
+  constructor(box, seed) {
+    this.mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.05, transparent: true });
+    this.mesh = new THREE.InstancedMesh(box, this.mat, COLS * ROWS);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.frustumCulled = false;
+    for (let i = 0; i < COLS * ROWS; i++) this.mesh.setColorAt(i, BASE);
+    this.group = new THREE.Group();
+    this.group.add(this.mesh);
+    const r = rng(seed);
+    this.noise = Float32Array.from({ length: COLS * ROWS }, r);
+    this.tone = Float32Array.from({ length: COLS * ROWS }, r);
+    this.photoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    this.photo = new THREE.Mesh(new THREE.PlaneGeometry(GW, PH), this.photoMat);
+    this.photo.position.z = 0.06;
+    this.group.add(this.photo);
+  }
+  // s = { opacity, noise, dim, sweep, photo, clusters: [{ c, color, amount, lift, before, colorBefore }] }
+  draw(s) {
+    this.photo.visible = s.photo > 0.005;
+    this.photoMat.opacity = s.photo;
+    this.mesh.visible = s.opacity > 0.005;
+    this.mat.opacity = s.opacity;
+    if (!this.mesh.visible) return;
+    for (let r = 0, i = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++, i++) {
+      let depth = 0.03 + this.noise[i] * s.noise * 0.6, hit = 0;
+      COL.copy(BASE).lerp(BASE2, this.tone[i]);
+      if (s.noise > 0) COL.lerp(SPECK, this.noise[i] * s.noise * 0.3);
+      const late = s.sweep != null && (c + 0.5) / COLS > s.sweep;  // not yet reached by the probe
+      for (const k of s.clusters) {
+        const dx = (c + 0.5 - k.c[0]) / k.c[2], dy = (r + 0.5 - k.c[1]) / k.c[3], d = dx * dx + dy * dy;
+        if (d >= 1) continue;
+        const a = (late ? k.before || 0 : k.amount) * (1 - 0.3 * d);
+        if (a <= 0) continue;
+        COL.lerp(late ? k.colorBefore || k.color : k.color, a);
+        depth += (k.lift ?? 0.22) * a;
+        hit = Math.max(hit, a);
+      }
+      if (s.dim) { COL.lerp(DIM, s.dim * (1 - hit)); depth *= 1 - 0.5 * s.dim * (1 - hit); }
+      P.set((c + 0.5) * CELL - GW / 2, GH / 2 - (r + 0.5) * CELL, depth / 2);
+      SC.set(1, 1, depth / TOK);
+      this.mesh.setMatrixAt(i, M.compose(P, Q, SC));
+      this.mesh.setColorAt(i, COL);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+function mountPipeline(root, S, opts = {}) {
+  const view = root.querySelector(".pl-view"), cap = root.querySelector(".pl-caption"), playBtn = root.querySelector(".pl-play");
+  const steps = [...root.querySelectorAll(".pl-step")];
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fixed = opts.fixed != null;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" }); } catch (err) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.domElement.setAttribute("aria-hidden", "true");
+  view.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(C(getComputedStyle(document.documentElement).getPropertyValue("--screen-2").trim() || "#17191e"), 13, 34);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(4, 7, 9);
+  const rim = new THREE.DirectionalLight(0x8fb4ff, 0.7);
+  rim.position.set(-7, 3, -5);
+  scene.add(key, rim);
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 90);
+  const TAN = Math.tan(THREE.MathUtils.degToRad(17.5));
+
+  const box = new THREE.BoxGeometry(TOK, TOK, TOK);
+  const cands = COUNTS.map((n, k) => new Grid(box, 11 + k));
+  const later = LATER.map((f, j) => new Grid(box, 31 + j));
+  const draft = cands[CHOSEN];
+  [...cands, ...later].forEach(g => scene.add(g.group));
+  const blobs = COUNTS.map((n, k) => (k === CHOSEN ? ANCHOR.slice(0, 3) : scatter(n, 101 + k)));
+  const drifted = j => ANCHOR.map((c, i) => [c[0] + DRIFT[i][0] * j, c[1] + DRIFT[i][1] * j, c[2], c[3]]);
+
+  // The copy Think makes: the third instance's tokens fly to the fourth slot and shrink with distance.
+  const ghostCells = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const [cx, cy, rx, ry] = ANCHOR[2], dx = (c + 0.5 - cx) / rx, dy = (r + 0.5 - cy) / ry;
+    if (dx * dx + dy * dy < 1) ghostCells.push([(c + 0.5 - cx) * CELL, (cy - r - 0.5) * CELL]);
+  }
+  const ghostMat = new THREE.MeshStandardMaterial({ color: INST[2], emissive: INST[2], emissiveIntensity: 0.35, roughness: 0.4, transparent: true });
+  const ghost = new THREE.InstancedMesh(box, ghostMat, ghostCells.length);
+  ghostCells.forEach(([x, y], i) => ghost.setMatrixAt(i, M.compose(P.set(x, y, 0.1), Q, SC.set(1, 1, 2))));
+  ghost.frustumCulled = false;
+  draft.group.add(ghost);
+
+  // Probe at sigma = 0.5: a bright bar with a soft halo that sweeps across the draft.
+  const halo = document.createElement("canvas");
+  halo.width = 64; halo.height = 4;
+  const hx = halo.getContext("2d"), grad = hx.createLinearGradient(0, 0, 64, 0);
+  grad.addColorStop(0, "rgba(255,255,255,0)"); grad.addColorStop(0.5, "rgba(255,255,255,1)"); grad.addColorStop(1, "rgba(255,255,255,0)");
+  hx.fillStyle = grad; hx.fillRect(0, 0, 64, 4);
+  const probeMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(halo), color: 0x9fd8ff, transparent: true, opacity: 0,
+                                                 blending: THREE.AdditiveBlending, depthWrite: false });
+  const probe = new THREE.Mesh(new THREE.PlaneGeometry(0.7, GH * 1.25), probeMat);
+  draft.group.add(probe);
+
+  // Attention links from each anchor instance to the same instance in each later frame.
+  const linkPos = new Float32Array(LATER.length * ANCHOR.length * 6), linkCol = new Float32Array(linkPos.length);
+  for (let j = 0; j < LATER.length; j++) for (let i = 0; i < ANCHOR.length; i++) {
+    const o = (j * ANCHOR.length + i) * 6;
+    INST[i].toArray(linkCol, o); INST[i].toArray(linkCol, o + 3);
+  }
+  const linkGeo = new THREE.BufferGeometry();
+  linkGeo.setAttribute("position", new THREE.BufferAttribute(linkPos, 3).setUsage(THREE.DynamicDrawUsage));
+  linkGeo.setAttribute("color", new THREE.BufferAttribute(linkCol, 3));
+  const links = new THREE.LineSegments(linkGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false }));
+  links.frustumCulled = false;
+  scene.add(links);
+
+  const wide = () => camera.aspect >= 1.5;
+  const rowPos = k => (wide() ? new THREE.Vector3((k - 1.5) * 4, 0, 0)
+                              : new THREE.Vector3((k % 2 - 0.5) * 4, k < 2 ? 1.45 : -1.45, 0));
+  // Later frames fan out to the right and back, so every frame stays partly visible from the front-left camera.
+  const stackPos = j => new THREE.Vector3(-5.2 + j * 2.3, 0, -1.6 * j);
+  const tagAt = j => stackPos(j).add(P.set(0, GH / 2 + 0.14, 0.2));
+  // Carry and Result frame the whole stack. On narrower views the camera turns further along the stack, and its aim and
+  // distance are solved from the stack's corners, so the stack fills the area below the prompt and the frame tags and
+  // still fits at the end of the push-in. Frame tags without room beside their neighbours are left out.
+  const corners = [];
+  for (let j = 0; j <= LATER.length; j++) for (const x of [-GW / 2, GW / 2]) for (const y of [-GH / 2, GH / 2]) corners.push(stackPos(j).add(P.set(x, y, 0.3)));
+  let carryShot = null, tagRoom = new Set(LATER.keys());
+  function frameStack() {
+    const w = view.clientWidth, h = view.clientHeight, prompt = view.querySelector(".pl-prompt");
+    const top = 1 - 2 * (prompt.offsetTop + prompt.offsetHeight + 34) / h, bottom = -1 + 36 / h, side = 1 - 40 / w;
+    const turn = THREE.MathUtils.degToRad(lerp(-11.3, -26, seg(camera.aspect, 1.7, 1)));
+    const dir = new THREE.Vector3(12.75 * Math.sin(turn), 3.2, 12.75 * Math.cos(turn)).normalize();
+    const tgt = stackPos(LATER.length / 2).setY(-0.3), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
+    const aim = d => { camera.position.copy(tgt).addScaledVector(dir, d); camera.lookAt(tgt); camera.updateMatrixWorld(); };
+    const box = d => {
+      aim(d);
+      const b = [Infinity, -Infinity, Infinity, -Infinity];
+      for (const c of corners) {
+        V.copy(c).project(camera);
+        b[0] = Math.min(b[0], V.x); b[1] = Math.max(b[1], V.x); b[2] = Math.min(b[2], V.y); b[3] = Math.max(b[3], V.y);
+      }
+      return b;
+    };
+    let dist = 20;
+    for (let pass = 0; pass < 4; pass++) {
+      let lo = 3, hi = 90;
+      for (let k = 0; k < 24; k++) {
+        const d = (lo + hi) / 2, b = box(0.9 * d);
+        if (b[1] - b[0] <= 2 * side && b[3] - b[2] <= top - bottom) hi = d; else lo = d;
+      }
+      dist = hi;
+      const b = box(0.9 * dist), half = 0.9 * dist * TAN;
+      camera.matrixWorld.extractBasis(right, up, fwd);
+      tgt.addScaledVector(right, (b[0] + b[1]) / 2 * half * camera.aspect).addScaledVector(up, (b[2] + b[3] - top - bottom) / 2 * half);
+    }
+    carryShot = { pos: tgt.clone().addScaledVector(dir, dist), tgt };
+    // From the back of the stack forward, a frame tag shows only if it clears the tags already placed.
+    aim(dist);
+    const placed = [], room = (j, text) => {
+      V.copy(tagAt(j)).project(camera);
+      const x = V.x * w / 2, y = V.y * h / 2, tw = text.length * 7.3 + 18;
+      const free = placed.every(p => Math.abs(p.x - x) > (p.w + tw) / 2 + 4 || Math.abs(p.y - y) > 26);
+      if (free) placed.push({ x, y, w: tw });
+      return free;
+    };
+    room(0, "anchor · frame 1");
+    tagRoom = new Set();
+    for (let j = LATER.length - 1; j >= 0; j--) if (room(j + 1, `frame ${LATER[j]}`)) tagRoom.add(j);
+  }
+  function shots() {
+    const fit = (w, h) => Math.max(w / 2 / (TAN * camera.aspect), h / 2 / TAN);
+    const rowW = wide() ? 4 * GW + 1.2 : 2 * GW + 0.4, rowH = wide() ? GH : 2 * GH + 0.74;
+    return [
+      { pos: new THREE.Vector3(-1.4, 2.4, fit(rowW + 1.6, rowH + 2)), tgt: new THREE.Vector3(0, -0.1, 0) },
+      { pos: new THREE.Vector3(2.2, 1.9, fit(GW * 1.3 + 3.4, GH * 1.3 + 2)), tgt: new THREE.Vector3(0, 0, 0) },
+      carryShot
+    ];
+  }
+
+  const tags = new Map(), V = new THREE.Vector3();
+  function tag(id, text, cls, world, alpha) {
+    let el = tags.get(id);
+    if (!el) {
+      el = document.createElement("span");
+      el.setAttribute("aria-hidden", "true");
+      view.appendChild(el);
+      tags.set(id, el);
+    }
+    V.copy(world).project(camera);
+    if (alpha <= 0.01 || V.z > 1) { el.style.opacity = 0; return; }
+    if (el.textContent !== text) el.textContent = text;
+    el.className = "pl-tag" + (cls ? " " + cls : "");
+    el.style.opacity = alpha.toFixed(3);
+    el.style.transform = `translate(${((V.x + 1) / 2 * view.clientWidth).toFixed(1)}px, ${((1 - V.y) / 2 * view.clientHeight).toFixed(1)}px) translate(-50%, -100%)`;
+  }
+  const top = g => g.group.localToWorld(new THREE.Vector3(0, GH / 2 + 0.14, 0.2));
+  const inDraft = (cx, cy) => draft.group.localToWorld(cell(cx, cy, 0.5));
+
+  function pose(t) {
+    const shot = shots(), k1 = span(t, 3.0, 4.4), k2 = span(t, 11.4, 12.8);
+    const camTgt = shot[0].tgt.clone().lerp(shot[1].tgt, k1).lerp(shot[2].tgt, k2);
+    const camPos = shot[0].pos.clone().lerp(shot[1].pos, k1).lerp(shot[2].pos, k2).lerp(camTgt, 0.1 * seg(t, 12.8, 18));
+    if (!fixed && !REDUCE) camPos.x += Math.sin(t * 0.5) * 0.18;
+    camera.position.copy(camPos);
+    camera.lookAt(camTgt);
+    camera.updateMatrixWorld();
+
+    const fade = 1 - span(t, 18, TOTAL);  // everything fades out before the loop restarts
+    const step20 = 0.65 * span(t, 1.6, 2.6);
+    const toCenter = span(t, 3.0, 4.2), toStack = span(t, 11.4, 12.4);
+    const dim = 0.8 * span(t, 13.6, 14.6);
+    const photoIn = j => span(t, 15 + 0.08 * j, 16.2 + 0.08 * j);
+
+    // The other candidates sink away once the closest count is chosen.
+    cands.forEach((g, k) => {
+      if (k === CHOSEN) return;
+      const out = span(t, 2.9, 3.7);
+      g.group.position.copy(rowPos(k)).add(P.set(0, -0.8 * out, -1.5 * out));
+      g.draw({ opacity: span(t, 0.1 + k * 0.12, 0.7 + k * 0.12) * (1 - out), noise: lerp(1, 0.45, span(t, 0.6, 2.6)), dim: 0,
+               photo: 0, clusters: blobs[k].map(c => ({ c, color: PALE, amount: step20 })) });
+    });
+
+    // The chosen draft moves to the centre, is probed and edited, then takes the anchor slot of the stack.
+    draft.group.position.copy(rowPos(CHOSEN)).lerp(P.set(0, 0, 0), toCenter).lerp(stackPos(0), toStack);
+    draft.group.scale.setScalar(lerp(lerp(1, 1.3, toCenter), 1, toStack));
+    const probed = t >= 5;
+    const clusters = ANCHOR.slice(0, 3).map((c, i) => ({ c, color: probed ? INST[i] : PALE, amount: probed ? 1 : step20,
+                                                         before: step20, colorBefore: PALE }));
+    const grow = span(t, 6.9, 7.7) * (1 - span(t, 8.5, 9.0));
+    if (grow > 0) clusters.push({ c: GROWN, amount: grow, lift: 0.4,
+                                  color: SPECK.clone().lerp(INST[2], span(t, 7.6, 8.1)).lerp(BAD, span(t, 8.2, 8.35)) });
+    const copied = span(t, 10.4, 10.8);
+    if (copied > 0) clusters.push({ c: ANCHOR[3], color: INST[3], amount: copied });
+    const anchorPhoto = photoIn(0);
+    draft.draw({ opacity: span(t, 0.22, 0.82) * (1 - anchorPhoto), dim, photo: anchorPhoto * fade, clusters,
+                 noise: t < 4.4 ? lerp(1, 0.45, span(t, 0.6, 2.6)) : lerp(0.45, 0, span(t, 4.4, 5.4)),
+                 sweep: probed && t < 6.1 ? seg(t, 5.0, 6.1) : null });
+
+    const fly = span(t, 9.4, 10.4), on = span(t, 9.1, 9.4) * (1 - span(t, 10.35, 10.7));
+    const from = cell(ANCHOR[2][0], ANCHOR[2][1]), to = cell(ANCHOR[3][0], ANCHOR[3][1]);
+    ghost.visible = on > 0.01;
+    ghostMat.opacity = on;
+    ghost.position.set(lerp(from.x, to.x, fly), lerp(from.y, to.y, fly), 0.2 + Math.sin(fly * Math.PI) * 0.9);
+    ghost.scale.setScalar(lerp(1, 0.72, fly));
+
+    const probeOn = span(t, 4.85, 5.05) * (1 - span(t, 6.0, 6.3));
+    probe.visible = probeOn > 0.01;
+    probeMat.opacity = probeOn * 0.9;
+    probe.position.set(lerp(-GW / 2, GW / 2, seg(t, 5.0, 6.1)), 0, 0.6);
+
+    // Later frames appear behind the anchor along the time axis, denoise, and inherit its instances.
+    later.forEach((g, j) => {
+      const n = j + 1, pin = photoIn(n);
+      g.group.position.copy(stackPos(n));
+      g.draw({ opacity: span(t, 11.8 + 0.12 * j, 12.6 + 0.12 * j) * (1 - pin), noise: 1 - span(t, 12.4, 14.2), dim,
+               photo: pin * fade, clusters: drifted(n).map((c, i) => ({ c, color: INST[i], amount: span(t, 13 + 0.1 * j, 13.8 + 0.1 * j) })) });
+    });
+
+    scene.updateMatrixWorld();
+    const reach = span(t, 13.0, 14.0), linkOn = reach * (1 - span(t, 15.0, 15.8));
+    links.visible = linkOn > 0.01;
+    links.material.opacity = 0.85 * linkOn;
+    if (links.visible) {
+      for (let j = 0; j < LATER.length; j++) {
+        const d = drifted(j + 1);
+        for (let i = 0; i < ANCHOR.length; i++) {
+          const o = (j * ANCHOR.length + i) * 6;
+          const a = draft.group.localToWorld(cell(ANCHOR[i][0], ANCHOR[i][1], 0.3));
+          const b = later[j].group.localToWorld(cell(d[i][0], d[i][1], 0.3));
+          a.toArray(linkPos, o);
+          a.lerp(b, reach).toArray(linkPos, o + 3);
+        }
+      }
+      linkGeo.attributes.position.needsUpdate = true;
+    }
+
+    cands.forEach((g, k) => {
+      if (k !== CHOSEN) tag("c" + k, `count ${blobs[k].length}`, "", top(g), seg(t, 2.0, 2.4) * (1 - span(t, 2.9, 3.5)));
+    });
+    const draftText = t < 2.6 ? "count 3" : t < 4.4 ? "count 3 · closest to 4" : t < 6.1 ? "probe at σ = 0.5"
+                    : t < 6.6 ? "3 instances" : t < 10.8 ? "count 3 · target 4" : "count 4 · target 4";
+    tag("draft", draftText, t >= 10.8 ? "ok" : t >= 2.6 && t < 4.4 ? "hi" : "", top(draft), seg(t, 2.0, 2.4) * (1 - span(t, 11.4, 11.9)));
+    tag("grow", t < 8.2 ? "grow from noise" : "recount 3 · rolled back", t < 8.2 ? "" : "bad",
+        inDraft(GROWN[0], GROWN[1] - GROWN[3] - 0.5), seg(t, 7.0, 7.3) * (1 - seg(t, 8.8, 9.1)));
+    tag("copy", t < 10.6 ? "copy with perspective" : "recount 4 · kept", t < 10.6 ? "" : "ok",
+        inDraft(ANCHOR[3][0], ANCHOR[3][1] - ANCHOR[3][3] - 0.6), seg(t, 9.3, 9.6) * (1 - seg(t, 11.2, 11.5)));
+    tag("anchor", "anchor · frame 1", "hi", top(draft), seg(t, 12.3, 12.7) * fade);
+    later.forEach((g, j) => tag("f" + j, `frame ${LATER[j]}`, "", top(g), tagRoom.has(j) ? seg(t, 12.6 + 0.12 * j, 13 + 0.12 * j) * fade : 0));
+  }
+
+  let t = fixed ? opts.fixed : REDUCE ? STAGES[2][2] : 0, playing = !REDUCE && !fixed, seen = false, ready = false, raf = 0, last = 0, capAt = -1;
+  function ui() {
+    steps.forEach((b, s) => {
+      b.style.setProperty("--p", seg(t, STAGES[s][0], STAGES[s][1]).toFixed(3));
+      b.setAttribute("aria-current", String(t >= STAGES[s][0] && t < STAGES[s][1]));
+    });
+    const at = CAPTIONS.findLastIndex(([s]) => t >= s);
+    if (at !== capAt) { capAt = at; cap.innerHTML = CAPTIONS[at][1]; }
+  }
+  function frame() { pose(t); renderer.render(scene, camera); ui(); }
+  function loop(now) {
+    if (!playing || !seen || document.hidden) { raf = 0; return; }
+    t = (t + Math.min(0.05, (now - last) / 1000)) % TOTAL;
+    last = now;
+    frame();
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (ready && !raf && playing && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function setPlaying(on) {
+    playing = on;
+    playBtn.innerHTML = on ? PAUSE : PLAY;
+    playBtn.setAttribute("aria-label", on ? "Pause" : "Play");
+    kick();
+  }
+  function fit() {
+    const w = view.clientWidth, h = view.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    frameStack();
+    if (ready) frame();
+  }
+  steps.forEach((b, s) => b.addEventListener("click", () => { t = playing ? STAGES[s][0] : STAGES[s][2]; if (ready) frame(); }));
+  playBtn.addEventListener("click", () => setPlaying(!playing));
+  setPlaying(playing);
+
+  let pending = 2;
+  const done = () => {
+    if (--pending) return;
+    ready = true;
+    root.classList.add("live");
+    fit();
+    if (fixed) return;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; kick(); }).observe(view);
+    document.addEventListener("visibilitychange", kick);
+  };
+  const loader = new THREE.TextureLoader();
+  loader.load(S.anchor, tex => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    draft.photoMat.map = tex;
+    draft.photoMat.needsUpdate = true;
+    done();
+  }, undefined, done);
+  loader.load(S.atlas, tex => {
+    const [cols, rows] = S.grid;
+    later.forEach((g, j) => {
+      const k = S.frames.indexOf(LATER[j]) - 1, m = tex.clone();
+      m.colorSpace = THREE.SRGBColorSpace;
+      m.repeat.set(1 / cols, 1 / rows);
+      m.offset.set((k % cols) / cols, 1 - (Math.floor(k / cols) + 1) / rows);
+      m.needsUpdate = true;
+      g.photoMat.map = m;
+      g.photoMat.needsUpdate = true;
+    });
+    done();
+  }, undefined, done);
+  new ResizeObserver(fit).observe(view);
+}
+
+const pipelineRoot = document.getElementById("pipeline");
+if (pipelineRoot) mountPipeline(pipelineRoot, JSON.parse(document.getElementById("otc-data").textContent).videos.hero);
+</script>
+
 </body>
 </html>

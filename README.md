@@ -2,7 +2,7 @@
 
 *A Training-Free Framework for Numerically Aligned Text-to-Video Generation*
 
-[Project page](https://jason-mar1.github.io/OTC/) · [Interactive demo](https://jason-mar1.github.io/OTC/demo.html) · [Paper (PDF)](assets/paper/OTC.pdf)
+[Interactive project page](https://jason-mar1.github.io/OTC/) · [Project overview](https://jason-mar1.github.io/OTC/overview.html) · [Paper (PDF)](assets/paper/OTC.pdf)
 
 [![Four kayaks in a generated white-water scene](assets/videos/kayaks_otc.jpg)](https://jason-mar1.github.io/OTC/)
 
